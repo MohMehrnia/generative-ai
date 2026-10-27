@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using Mscc.GenerativeAI;
 using Microsoft.Extensions.Logging;
+using Mscc.GenerativeAI.Types;
 
 using ILoggerFactory factory = LoggerFactory.Create(builder => builder
     .SetMinimumLevel(LogLevel.Debug)
@@ -16,7 +17,7 @@ if (string.IsNullOrEmpty(apiKey))
 var googleAi = new GoogleAI(apiKey: apiKey, logger: logger);
 var model = googleAi.GenerativeModel(Model.Gemini20Flash);
 
-List<Tool> tools =
+Tools tools =
 [
     new Tool()
     {

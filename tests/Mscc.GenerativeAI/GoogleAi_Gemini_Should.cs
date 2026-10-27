@@ -1,28 +1,20 @@
-﻿#if NET472_OR_GREATER || NETSTANDARD2_0
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
-#endif
-#if NET9_0
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
-#endif
-using FluentAssertions;
+﻿using Json.Schema.Generation;
 using Microsoft.Extensions.Logging;
 using Mscc.GenerativeAI;
+using Mscc.GenerativeAI.Types;
 using Neovolve.Logging.Xunit;
+using Shouldly;
+using System;
 using System.Collections;
-using System.ComponentModel;
+using System.Collections.Generic;
 using System.Dynamic;
-using System.Runtime.Serialization;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading;
+using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -35,13 +27,15 @@ namespace Test.Mscc.GenerativeAI
         private readonly ITestOutputHelper _output;
         private readonly ConfigurationFixture _fixture;
         private readonly GoogleAI _googleAi;
+        private readonly VertexAI _vertexAi;
 
         public GoogleAiGeminiShould(ITestOutputHelper output, ConfigurationFixture fixture)
             : base(output, LogLevel.Trace)
         {
             _output = output;
             _fixture = fixture;
-            _googleAi = new(apiKey: fixture.ApiKey, logger: Logger);
+            _googleAi = new(apiKey: _fixture.ApiKey, logger: Logger);
+            _vertexAi = new (projectId: _fixture.ProjectId, region: _fixture.Region, logger: Logger);
         }
 
         [Fact]
@@ -51,11 +45,11 @@ namespace Test.Mscc.GenerativeAI
 
             // Act
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be(Model.Gemini25ProExperimental.SanitizeModelName());
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe(Model.Gemini25Pro.SanitizeModelName());
         }
 
         [Fact]
@@ -67,7 +61,7 @@ namespace Test.Mscc.GenerativeAI
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey, logger: Logger);
 
             // Assert
-            _googleAi.Should().NotBeNull();
+            _googleAi.ShouldNotBeNull();
         }
 
         [Fact]
@@ -81,8 +75,8 @@ namespace Test.Mscc.GenerativeAI
             var model = _googleAi.GenerativeModel();
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{expected.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{expected.SanitizeModelName()}");
         }
 
         [Fact]
@@ -97,8 +91,8 @@ namespace Test.Mscc.GenerativeAI
             var model = _googleAi.GenerativeModel();
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{expected.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{expected.SanitizeModelName()}");
         }
 
         [Fact]
@@ -112,8 +106,8 @@ namespace Test.Mscc.GenerativeAI
             var model = _googleAi.GenerativeModel();
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{expected.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{expected.SanitizeModelName()}");
         }
 
         [Fact]
@@ -124,11 +118,11 @@ namespace Test.Mscc.GenerativeAI
 
             // Act
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{expected.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{expected.SanitizeModelName()}");
         }
 
         [Fact]
@@ -142,8 +136,9 @@ namespace Test.Mscc.GenerativeAI
             var sut = await model.ListModels();
 
             // Assert
-            sut.Should().NotBeNull();
-            sut.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            sut.ShouldNotBeNull();
+            sut.ShouldNotBeNull();
+            sut.Count.ShouldBeGreaterThanOrEqualTo(1);
             sut.ForEach(x =>
             {
                 _output.WriteLine($"Model: {x.DisplayName} ({x.Name})");
@@ -161,8 +156,9 @@ namespace Test.Mscc.GenerativeAI
             var sut = await model.ListModels();
 
             // Assert
-            sut.Should().NotBeNull();
-            sut.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            sut.ShouldNotBeNull();
+            sut.ShouldNotBeNull();
+            sut.Count.ShouldBeGreaterThanOrEqualTo(1);
             sut.ForEach(x =>
             {
                 _output.WriteLine($"Model: {x.DisplayName} ({x.Name})");
@@ -181,8 +177,9 @@ namespace Test.Mscc.GenerativeAI
             // var sut = await model.ListTunedModels();
 
             // Assert
-            sut.Should().NotBeNull();
-            sut.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            sut.ShouldNotBeNull();
+            sut.ShouldNotBeNull();
+            sut.Count.ShouldBeGreaterThanOrEqualTo(1);
             sut.ForEach(x =>
             {
                 _output.WriteLine($"Model: {x.DisplayName} ({x.Name})");
@@ -206,8 +203,8 @@ namespace Test.Mscc.GenerativeAI
             var sut = await model.GetModel(model: modelName);
 
             // Assert
-            sut.Should().NotBeNull();
-            // sut.Name.Should().Be($"{modelName.SanitizeModelName()}");
+            sut.ShouldNotBeNull();
+            // sut.Name.ShouldBe($"{modelName.SanitizeModelName()}");
             _output.WriteLine($"Model: {sut.DisplayName} ({sut.Name})");
             sut.SupportedGenerationMethods.ForEach(m => _output.WriteLine($"  Method: {m}"));
         }
@@ -234,15 +231,15 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var model = new GenerativeModel { AccessToken = _fixture.AccessToken };
             var expected = modelName;
-            if (!expected.Contains("/"))
+            if (!expected.Contains("/", StringComparison.OrdinalIgnoreCase))
                 expected = $"{expected.SanitizeModelName()}";
 
             // Act
             var sut = await model.GetModel(model: modelName);
 
             // Assert
-            sut.Should().NotBeNull();
-            sut.Name.Should().Be(expected);
+            sut.ShouldNotBeNull();
+            sut.Name.ShouldBe(expected);
             _output.WriteLine($"Model: {sut.DisplayName} ({sut.Name})");
             if (sut.State is null)
             {
@@ -260,15 +257,16 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Write a story about a magic backpack.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -283,9 +281,10 @@ namespace Test.Mscc.GenerativeAI
                 var response = await model.GenerateContent(prompt);
 
                 // Assert
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 _output.WriteLine(response?.Text);
             }
         }
@@ -295,7 +294,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             string prompt = null;
 
             // Act & Assert
@@ -308,16 +307,17 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Tell me 4 things about Taipei. Be short.";
             var googleAi = new GoogleAI(apiKey: "WRONG_API_KEY");
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             model.ApiKey = _fixture.ApiKey;
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -327,7 +327,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Tell me 4 things about Taipei. Be short.";
             var googleAi = new GoogleAI(apiKey: "AIzaTESTkJmQDe5tghndp6UvqPX0HAA9XpBNGWY");
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             await Assert.ThrowsAsync<HttpRequestException>(() => model.GenerateContent(prompt));
 
             // Act
@@ -335,9 +335,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -347,16 +348,17 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Write a story about a magic backpack.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var generationConfig = new GenerationConfig() { MaxOutputTokens = 20 };
 
             // Act
             var response = await model.GenerateContent(prompt, generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().BeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -366,16 +368,17 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Write a story about a magic backpack.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini20Flash);
             var generationConfig = new GenerationConfig() { ResponseLogprobs = true };
 
             // Act
             var response = await model.GenerateContent(prompt, generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates![0].LogprobsResult.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates![0].LogprobsResult.ShouldNotBeNull();
             _output.WriteLine(response?.Text);
         }
 
@@ -385,19 +388,20 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Write a story about a magic backpack.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var generationConfig = new GenerationConfig() { MaxOutputTokens = 20 };
 
             // Act
             var responseStream = model.GenerateContentStream(prompt, generationConfig);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 if (response.Candidates![0].FinishReason is FinishReason.MaxTokens)
                     _output.WriteLine("...");
                 else
@@ -410,7 +414,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var parts = new List<IPart>
             {
                 new TextData { Text = "What is x multiplied by 2?" }, new TextData { Text = "x = 42" }
@@ -420,10 +424,11 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(parts);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             _output.WriteLine(response?.Text);
-            response.Text.Should().Contain("84");
+            response.Text.ShouldContain("84");
         }
 
         [Fact]
@@ -432,7 +437,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Write a story about a magic backpack.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             request.Contents.Add(new Content
             {
@@ -443,9 +448,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -455,7 +461,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Write a short poem about koi fish.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest(prompt: prompt,
                 generationConfig: new GenerateContentConfig() { CandidateCount = 3 });
 
@@ -465,9 +471,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCountGreaterOrEqualTo(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -476,7 +483,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             GenerateContentRequest request = null;
 
             // Act & Assert
@@ -489,7 +496,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Write a story about a magic backpack.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest(prompt);
             request.Contents[0].Role = Role.User;
 
@@ -497,9 +504,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -509,7 +517,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Write a story about a magic backpack.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             model.UseServerSentEventsFormat = true;
             var request = new GenerateContentRequest(prompt);
 
@@ -517,9 +525,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -529,7 +538,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Write a story about a magic backpack.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             model.UseServerSentEventsFormat = true;
             var request = new GenerateContentRequest(prompt);
 
@@ -537,7 +546,7 @@ namespace Test.Mscc.GenerativeAI
             var responseEvents = model.GenerateContentStream(request);
 
             // Assert
-            responseEvents.Should().NotBeNull();
+            responseEvents.ShouldNotBeNull();
             await foreach (var response in responseEvents)
             {
                 _output.WriteLine($"{response.Text}");
@@ -551,7 +560,7 @@ namespace Test.Mscc.GenerativeAI
             var prompt =
                 "Hi, can you create a 3d rendered image of a pig with wings and a top hat flying over a happy futuristic scifi city with lots of greenery?";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: Model.Gemini20FlashImageGeneration);
+            var model = _googleAi.GenerativeModel(model: Model.NanoBanana);
             var request = new GenerateContentRequest(prompt,
                 generationConfig: new() { ResponseModalities = [ResponseModality.Text, ResponseModality.Image] });
 
@@ -559,8 +568,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             response.Candidates![0].Content!.Parts.ForEach(part =>
             {
                 _output.WriteLine($"{part.Text}");
@@ -581,7 +591,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Show me how to bake a macaron with images.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: Model.Gemini20FlashImageGeneration);
+            var model = _googleAi.GenerativeModel(model: Model.NanoBanana);
             var request = new GenerateContentRequest(prompt,
                 generationConfig: new() { ResponseModalities = [ResponseModality.Text, ResponseModality.Image] });
 
@@ -589,8 +599,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             response.Candidates![0].Content!.Parts.ForEach(part =>
             {
                 if (!string.IsNullOrEmpty(part.Text))
@@ -624,8 +635,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             response.Candidates![0].Content!.Parts.ForEach(part =>
             {
                 if (!string.IsNullOrEmpty(part.Text))
@@ -704,8 +716,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             response.Candidates![0].Content!.Parts.ForEach(part =>
             {
                 if (!string.IsNullOrEmpty(part.Text))
@@ -798,8 +811,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             response.Candidates![0].Content!.Parts.ForEach(part =>
             {
                 if (!string.IsNullOrEmpty(part.Text))
@@ -839,8 +853,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             response.Candidates![0].Content!.Parts.ForEach(part =>
             {
                 if (!string.IsNullOrEmpty(part.Text))
@@ -875,7 +890,7 @@ namespace Test.Mscc.GenerativeAI
             var _generativeModel = _googleAi.GenerativeModel(model: Model.Gemini25FlashImage);
             var effectiveImage = Path.Combine(Environment.CurrentDirectory, "payload", filename);
             var imageBytes = await File.ReadAllBytesAsync(effectiveImage);
-            var mimeType = Path.GetExtension(effectiveImage).ToLower() switch
+            var mimeType = Path.GetExtension(effectiveImage).ToLowerInvariant() switch
             {
                 ".jpg" or ".jpeg" => "image/jpeg",
                 ".png" => "image/png",
@@ -892,8 +907,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await _generativeModel.GenerateContent(parts);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             response.Candidates![0].Content!.Parts.ForEach(part =>
             {
                 if (!string.IsNullOrEmpty(part.Text))
@@ -924,9 +940,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -936,18 +953,19 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "How are you doing today?";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
 
             // Act
             var responseStream = model.GenerateContentStream(prompt);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 _output.WriteLine($"{response.Text}");
                 // response.UsageMetadata.Should().NotBeNull();
                 // output.WriteLine($"PromptTokenCount: {response?.UsageMetadata?.PromptTokenCount}");
@@ -962,7 +980,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "How are you doing today?";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             request.Contents.Add(new Content
             {
@@ -973,12 +991,13 @@ namespace Test.Mscc.GenerativeAI
             var responseStream = model.GenerateContentStream(request);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 _output.WriteLine($"{response.Text}");
                 // response.UsageMetadata.Should().NotBeNull();
                 // output.WriteLine($"PromptTokenCount: {response?.UsageMetadata?.PromptTokenCount}");
@@ -999,9 +1018,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateAnswer(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Answer.Should().NotBeNull();
-            response.Text.Should().Be("Paris");
+            response.ShouldNotBeNull();
+            response.Answer.ShouldNotBeNull();
+            response.Text.ShouldBe("Paris");
         }
 
         [Theory]
@@ -1013,14 +1032,14 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
 
             // Act
             var response = await model.CountTokens(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.TotalTokens.Should().BeGreaterThanOrEqualTo(expected);
+            response.ShouldNotBeNull();
+            response.TotalTokens.ShouldBeGreaterThanOrEqualTo(expected);
             _output.WriteLine($"Tokens: {response?.TotalTokens}");
         }
 
@@ -1033,7 +1052,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             request.Contents.Add(new Content
             {
@@ -1044,8 +1063,8 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.CountTokens(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.TotalTokens.Should().BeGreaterOrEqualTo(expected);
+            response.ShouldNotBeNull();
+            response.TotalTokens.ShouldBeGreaterThanOrEqualTo(expected);
             _output.WriteLine($"Tokens: {response?.TotalTokens}");
         }
 
@@ -1054,7 +1073,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var chat = model.StartChat();
             var prompt = "How can I learn more about C#?";
 
@@ -1062,9 +1081,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await chat.SendMessage(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -1073,7 +1093,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var history = new List<ContentResponse>
             {
                 new() { Role = Role.User, Text = "Hello" },
@@ -1086,9 +1106,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await chat.SendMessage(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(prompt);
             _output.WriteLine(response?.Text);
             //output.WriteLine(response?.PromptFeedback);
@@ -1101,7 +1122,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var chat = model.StartChat();
 
             // Act
@@ -1119,9 +1140,10 @@ namespace Test.Mscc.GenerativeAI
             _output.WriteLine(response?.Text);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
         }
 
         [Fact]
@@ -1131,7 +1153,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var chat = model.StartChat();
 
             // Act
@@ -1155,7 +1177,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var chat = model.StartChat();
             _ = await chat.SendMessage("Hello, fancy brainstorming about IT?");
             _ = await chat.SendMessage("In one sentence, explain how a computer works to a young child.");
@@ -1166,16 +1188,16 @@ namespace Test.Mscc.GenerativeAI
             var entries = chat.Rewind();
 
             // Assert
-            entries.Should().NotBeNull();
-            entries.Sent.Should().NotBeNull();
-            entries.Received.Should().NotBeNull();
+            // entries.ShouldNotBeNull();
+            entries.Sent.ShouldNotBeNull();
+            entries.Received.ShouldNotBeNull();
             _output.WriteLine("------ Rewind ------");
             _output.WriteLine($"{entries.Sent.Role}: {entries.Sent.Text}");
             _output.WriteLine($"{new string('-', 20)}");
             _output.WriteLine($"{entries.Received.Role}: {entries.Received.Text}");
             _output.WriteLine($"{new string('-', 20)}");
 
-            chat.History.Count.Should().Be(6);
+            chat.History.Count.ShouldBe(6);
             _output.WriteLine("------ History -----");
             chat.History.ForEach(c =>
             {
@@ -1191,7 +1213,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var chat = model.StartChat();
             _ = await chat.SendMessage("Hello, fancy brainstorming about IT?");
             _ = await chat.SendMessage("In one sentence, explain how a computer works to a young child.");
@@ -1202,7 +1224,7 @@ namespace Test.Mscc.GenerativeAI
             var sut = chat.Last;
 
             // Assert
-            sut.Should().NotBeNull();
+            sut.ShouldNotBeNull();
             _output.WriteLine($"{sut.Role}: {sut.Text}");
         }
 
@@ -1217,7 +1239,7 @@ namespace Test.Mscc.GenerativeAI
             var filePath = Path.Combine(Environment.CurrentDirectory, "payload", "a11.txt");
             var document = await _googleAi.UploadFile(filePath, "Apollo 11 Flight Report");
             _output.WriteLine(
-                $"Display Name: {document.File.DisplayName} ({Enum.GetName(typeof(StateFileResource), document.File.State)})");
+                $"Display Name: {document.File.DisplayName} ({Enum.GetName(typeof(FileResource.StateType), document.File.State)})");
 
             var request = new GenerateContentRequest("Hi, could you summarize this transcript?");
             request.AddMedia(document.File);
@@ -1230,12 +1252,37 @@ namespace Test.Mscc.GenerativeAI
             _output.WriteLine($"model: {response.Text}");
 
             // Assert
-            model.Should().NotBeNull();
-            chat.History.Count.Should().Be(4);
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeNull();
+            model.ShouldNotBeNull();
+            chat.History.Count.ShouldBe(4);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeNull();
             _output.WriteLine($"model: {response.Text}");
+        }
+
+        [Fact]
+        public async Task Start_Chat_with_Automatic_Function_Calling()
+        {
+	        // Arrange
+	        var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
+	        var tools = new Tools();
+	        tools.AddFunction(ToggleDarkMode);
+	        tools.AddFunction(GetCurrentWeather);
+	        tools.AddFunction(SendEmailAsync);
+	        var chat = model.StartChat(tools: tools, enableAutomaticFunctionCalling: true);
+
+	        // Act
+	        var response = await chat.SendMessage("What is the weather like in Flic en Flac, Mauritius?");
+
+	        // Assert
+	        model.ShouldNotBeNull();
+	        chat.History.Count.ShouldBe(4);
+	        response.ShouldNotBeNull();
+	        response.Candidates.ShouldNotBeNull();
+	        response.Candidates.Count.ShouldBe(1);
+	        response.Text.ShouldNotBeNull();
+	        _output.WriteLine($"model: {response.Text}");
         }
 
         [Fact]
@@ -1243,7 +1290,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var chat = model.StartChat();
             var prompt = "How can I learn more about C#?";
 
@@ -1251,12 +1298,13 @@ namespace Test.Mscc.GenerativeAI
             var responseStream = chat.SendMessageStream(prompt);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 _output.WriteLine($"{response.Text}");
                 // response.UsageMetadata.Should().NotBeNull();
                 // output.WriteLine($"PromptTokenCount: {response?.UsageMetadata?.PromptTokenCount}");
@@ -1264,7 +1312,7 @@ namespace Test.Mscc.GenerativeAI
                 // output.WriteLine($"TotalTokenCount: {response?.UsageMetadata?.TotalTokenCount}");
             }
 
-            chat.History.Count.Should().Be(2);
+            chat.History.Count.ShouldBe(2);
             _output.WriteLine($"{new string('-', 20)}");
             _output.WriteLine("------ History -----");
             chat.History.ForEach(c =>
@@ -1288,8 +1336,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             _output.WriteLine(string.Join(Environment.NewLine,
                 response.Candidates[0].Content.Parts.Select(x =>
                         x.Text)
@@ -1301,7 +1350,6 @@ namespace Test.Mscc.GenerativeAI
         [InlineData(Model.Gemma3)]
         [InlineData(Model.Gemini20Flash)]
         [InlineData(Model.Gemini25Flash)]
-        [InlineData(Model.Gemini20FlashThinking)]
         [InlineData(Model.Gemini20Pro)]
         [InlineData(Model.Gemini25Pro)]
         // Ref: https://ai.google.dev/api/generate-content#code-execution
@@ -1332,8 +1380,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             _output.WriteLine(string.Join(Environment.NewLine,
                 response.Candidates[0].Content.Parts.Select(x =>
                         x.Text)
@@ -1348,18 +1397,19 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "What is the current Google (GOOG) stock price?";
             var genAi = new GoogleAI(_fixture.ApiKey, logger: Logger);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             model.UseGrounding = true;
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates![0].GroundingMetadata.Should().NotBeNull();
-            response.Candidates![0].GroundingMetadata!.SearchEntryPoint.Should().NotBeNull();
-            response.Candidates![0].GroundingMetadata!.WebSearchQueries.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates![0].GroundingMetadata.ShouldNotBeNull();
+            response.Candidates![0].GroundingMetadata!.SearchEntryPoint.ShouldNotBeNull();
+            response.Candidates![0].GroundingMetadata!.WebSearchQueries.ShouldNotBeNull();
             _output.WriteLine(string.Join(Environment.NewLine,
                 response.Candidates![0].Content!.Parts
                     .Select(x => x.Text)
@@ -1382,18 +1432,19 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Who won Wimbledon this year?";
             var genAi = new GoogleAI(_fixture.ApiKey);
-            var model = _googleAi.GenerativeModel("gemini-1.5-pro-002",
+            var model = _googleAi.GenerativeModel(_model,
                 tools: [new Tool { GoogleSearchRetrieval = new() }]);
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates![0].GroundingMetadata.Should().NotBeNull();
-            response.Candidates![0].GroundingMetadata!.SearchEntryPoint.Should().NotBeNull();
-            response.Candidates![0].GroundingMetadata!.WebSearchQueries.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates![0].GroundingMetadata.ShouldNotBeNull();
+            response.Candidates![0].GroundingMetadata!.SearchEntryPoint.ShouldNotBeNull();
+            response.Candidates![0].GroundingMetadata!.WebSearchQueries.ShouldNotBeNull();
             _output.WriteLine(string.Join(Environment.NewLine,
                 response.Candidates![0].Content!.Parts
                     .Select(x => x.Text)
@@ -1416,7 +1467,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Who won Wimbledon this year?";
             var genAi = new GoogleAI(_fixture.ApiKey);
-            var model = _googleAi.GenerativeModel("gemini-1.5-pro-002",
+            var model = _googleAi.GenerativeModel(_model,
                 tools:
                 [
                     new Tool
@@ -1431,8 +1482,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             _output.WriteLine(string.Join(Environment.NewLine,
                 response.Candidates![0].Content!.Parts
                     .Select(x => x.Text)
@@ -1452,7 +1504,6 @@ namespace Test.Mscc.GenerativeAI
         [InlineData(Model.Gemini20Flash)]
         [InlineData(Model.Gemini20Flash001)]
         [InlineData(Model.Gemini20FlashLite)]
-        [InlineData(Model.Gemini20ProExperimental)]
         [InlineData(Model.Gemini25Pro)]
         // Ref: https://ai.google.dev/gemini-api/docs/grounding
         public async Task Generate_Content_Grounding_Search_Default(string modelName)
@@ -1473,8 +1524,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             _output.WriteLine(string.Join(Environment.NewLine,
                 response.Candidates![0].Content!.Parts
                     .Select(x => x.Text)
@@ -1497,18 +1549,19 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "When is the next total solar eclipse in Mauritius?";
             var genAi = new GoogleAI(_fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             model.UseGoogleSearch = true;
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates![0].GroundingMetadata.Should().NotBeNull();
-            response.Candidates![0].GroundingMetadata!.SearchEntryPoint.Should().NotBeNull();
-            response.Candidates![0].GroundingMetadata!.WebSearchQueries.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates![0].GroundingMetadata.ShouldNotBeNull();
+            response.Candidates![0].GroundingMetadata!.SearchEntryPoint.ShouldNotBeNull();
+            response.Candidates![0].GroundingMetadata!.WebSearchQueries.ShouldNotBeNull();
             _output.WriteLine(string.Join(Environment.NewLine,
                 response.Candidates![0].Content!.Parts
                     .Select(x => x.Text)
@@ -1531,7 +1584,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "When is the next total solar eclipse in Mauritius?";
             var genAi = new GoogleAI(_fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             model.UseGoogleSearch = true;
 
             // Act
@@ -1539,11 +1592,12 @@ namespace Test.Mscc.GenerativeAI
                 generationConfig: new GenerationConfig() { ResponseModalities = [ResponseModality.Text] });
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates![0].GroundingMetadata.Should().NotBeNull();
-            response.Candidates![0].GroundingMetadata!.SearchEntryPoint.Should().NotBeNull();
-            response.Candidates![0].GroundingMetadata!.WebSearchQueries.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates![0].GroundingMetadata.ShouldNotBeNull();
+            response.Candidates![0].GroundingMetadata!.SearchEntryPoint.ShouldNotBeNull();
+            response.Candidates![0].GroundingMetadata!.WebSearchQueries.ShouldNotBeNull();
             _output.WriteLine(string.Join(Environment.NewLine,
                 response.Candidates![0].Content!.Parts
                     .Select(x => x.Text)
@@ -1565,7 +1619,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Give me a tutorial to create a landing page";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var generationConfig = new GenerationConfig()
             {
                 ThinkingConfig = new ThinkingConfig() { IncludeThoughts = true, ThinkingBudget = 8192 }
@@ -1575,8 +1629,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt, generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             _output.WriteLine("Thinking part:");
             _output.WriteLine(response.Thinking);
             _output.WriteLine(string.Join(Environment.NewLine, "Response:"));
@@ -1589,7 +1644,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Which one is heavier, a pound of feathers or a kilogram of bricks";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var generationConfig = new GenerationConfig()
             {
                 ThinkingConfig = new ThinkingConfig()
@@ -1602,8 +1657,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt, generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             _output.WriteLine("Thinking part:");
             _output.WriteLine(response.Thinking);
             _output.WriteLine(string.Join(Environment.NewLine, "Response:"));
@@ -1623,8 +1679,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
             _output.WriteLine(response.Text);
             response.Candidates![0].UrlContextMetadata!.UrlMetadata
                 .ForEach(m =>
@@ -1638,7 +1695,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Which theaters in Mountain View show Barbie movie?";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             Tools tools =
             [
                 new Tool()
@@ -1729,21 +1786,22 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt, tools: tools);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall.ShouldNotBeNull();
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Name);
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Args?.ToString());
         }
 
-        [Description("Toggles the current between dark and light.")]
-        string ToggleDarkMode([Description("Flag indicating whether dark mode is on or not.")]bool isOn)
+        [System.ComponentModel.Description("Toggles the current between dark and light.")]
+        string ToggleDarkMode([System.ComponentModel.Description("Flag indicating whether dark mode is on or not.")]bool isOn)
         {
             return $"Dark mode is set to: {isOn}";
         }
         string GetCurrentWeather(string location)
         {
-            return $"The weather in {location} is 72 degrees and sunny.";
+            return $"The weather in {location} is 27° degrees Celsius and sunny.";
         }
         async Task<object> SendEmailAsync(string recipient, string subject, string body)
         {
@@ -1757,16 +1815,17 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var tools = new Tools([ToggleDarkMode,GetCurrentWeather,SendEmailAsync]);
             
             // Act
             var response = await model.GenerateContent(prompt, tools: tools);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall.ShouldNotBeNull();
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Name);
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Args?.ToString());
         }
@@ -1777,7 +1836,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var tools = new Tools();
             tools.AddFunction(ToggleDarkMode);
             tools.AddFunction(GetCurrentWeather);
@@ -1787,9 +1846,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt, tools: tools);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall.ShouldNotBeNull();
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Name);
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Args?.ToString());
         }
@@ -1800,7 +1860,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var tools = new Tools();
             tools.AddFunction("ToggleDarkMode", (bool isOn) => $"Dark mode is set to: {isOn}");
             tools.AddFunction("GetCurrentWeather", (string location) => $"The weather in {location} is 72 degrees and sunny.");
@@ -1814,7 +1874,7 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt, tools: tools);
 
             // Assert
-            response.Should().NotBeNull();
+            response.ShouldNotBeNull();
             _output.WriteLine(response.Text);
             // response.Candidates.Should().NotBeNull().And.HaveCount(1);
             // response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Should().NotBeNull();
@@ -1847,7 +1907,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var tools = new Tools();
             tools.AddFunction("ToggleDarkMode", (bool isOn) => $"Dark mode is set to: {isOn}");
             tools.AddFunction("GetCurrentWeather", (string location) => $"The weather in {location} is 72 degrees and sunny.");
@@ -1861,9 +1921,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt, tools: tools);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall.ShouldNotBeNull();
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Name);
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Args?.ToString());
         }
@@ -1874,7 +1935,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var tools = new Tools();
             Action<bool> toggleDarkMode = (isOn) => Console.WriteLine($"Dark mode is set to: {isOn}");
             Func<string, string> getCurrentWeather = (location) => $"The weather in {location} is 72 degrees and sunny.";
@@ -1891,9 +1952,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt, tools: tools);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall.ShouldNotBeNull();
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Name);
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Args?.ToString());
         }
@@ -1904,7 +1966,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var tools = new Tools([ToggleDarkMode,GetCurrentWeather,SendEmailAsync]);
             
             // Act
@@ -1921,9 +1983,10 @@ namespace Test.Mscc.GenerativeAI
                 });
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall.ShouldNotBeNull();
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Name);
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Args?.ToString());
         }
@@ -1939,10 +2002,10 @@ namespace Test.Mscc.GenerativeAI
             // Method body
         }
 
-        [Description("Provide undefined information along with details.")]
+        [System.ComponentModel.Description("Provide undefined information along with details.")]
         public void TestNullable(
-            [Description("Expected temperature of the day")] double? numberNullable, 
-            [Description("Mood of the day")] string? stringNullable) { }
+            [System.ComponentModel.Description("Expected temperature of the day")] double? numberNullable, 
+            [System.ComponentModel.Description("Mood of the day")] string? stringNullable) { }
 
         [Fact]
         public async Task Function_Calling_Constructor_Format()
@@ -1958,16 +2021,17 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt, tools: tools);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall.ShouldNotBeNull();
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Name);
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Args?.ToString());
         }
 
         protected string SearchEvent(string name)
         {
-            return name.ToLower() switch
+            return name.ToLowerInvariant() switch
             {
                 "player move" => "on move",
                 _ => "not found"
@@ -1979,7 +2043,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var prompt = "Is there an event when a player moves?";
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             Tools tools =
             [
                 new Tool()
@@ -2021,7 +2085,7 @@ namespace Test.Mscc.GenerativeAI
             var followUpResponse = await chatSession.SendMessage([functionResponsePart]);
 
             // Assert
-            followUpResponse.Should().NotBeNull();
+            followUpResponse.ShouldNotBeNull();
             _output.WriteLine(followUpResponse.Text);
         }
 
@@ -2032,7 +2096,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Which theaters in Mountain View show Barbie movie?";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             Tools tools =
             [
                 new Tool()
@@ -2170,9 +2234,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -2183,7 +2248,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Which theaters in Mountain View show Barbie movie?";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             Tools tools =
             [
                 new Tool()
@@ -2341,9 +2406,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall.ShouldNotBeNull();
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Name);
             _output.WriteLine(response?.Candidates?[0]?.Content?.Parts[0]?.FunctionCall?.Args?.ToString());
         }
@@ -2353,7 +2419,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var chat = model.StartChat(tools: new Tools());
             var chatInput1 = "What is the weather in Boston?";
 
@@ -2376,7 +2442,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest { Contents = new List<Content>(), Tools = new Tools() };
             request.Contents.Add(new Content
             {
@@ -2414,8 +2480,7 @@ namespace Test.Mscc.GenerativeAI
         public async Task Create_Tuned_Model()
         {
             // Arrange
-            var googleAI = new GoogleAI(accessToken: _fixture.AccessToken);
-            var model = googleAI.GenerativeModel(model: Model.GeminiPro);
+            var model = _vertexAi.GenerativeModel(model: Model.GeminiPro);
             model.ProjectId = _fixture.ProjectId;
             var request = new CreateTunedModelRequest()
             {
@@ -2451,9 +2516,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.CreateTunedModel(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Name.Should().NotBeNull();
-            response.Metadata.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Name.ShouldNotBeNull();
+            response.Metadata.ShouldNotBeNull();
             _output.WriteLine($"Name: {response.Name}");
             _output.WriteLine($"Model: {response.Metadata.TunedModel} (Steps: {response.Metadata.TotalSteps})");
         }
@@ -2462,10 +2527,9 @@ namespace Test.Mscc.GenerativeAI
         public async Task Create_Tuned_Model_Simply()
         {
             // Arrange
-            var googleAI = new GoogleAI(accessToken: _fixture.AccessToken);
-            var model = googleAI.GenerativeModel(model: Model.GeminiPro);
+            var model = _vertexAi.GenerativeModel(model: Model.GeminiPro);
             model.ProjectId = _fixture.ProjectId;
-            var parameters = new HyperParameters() { BatchSize = 2, LearningRate = 0.001f, EpochCount = 3 };
+            var parameters = new Hyperparameters() { BatchSize = 2, LearningRate = 0.001f, EpochCount = 3 };
             var dataset = new List<TuningExample>
             {
                 new() { TextInput = "1", Output = "2" },
@@ -2489,9 +2553,9 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.CreateTunedModel(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Name.Should().NotBeNull();
-            response.Metadata.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Name.ShouldNotBeNull();
+            response.Metadata.ShouldNotBeNull();
             _output.WriteLine($"Name: {response.Name}");
             _output.WriteLine($"Model: {response.Metadata.TunedModel} (Steps: {response.Metadata.TotalSteps})");
         }
@@ -2510,7 +2574,7 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.DeleteTunedModel(modelName);
 
             // Assert
-            response.Should().NotBeNull();
+            response.ShouldNotBeNull();
             _output.WriteLine(response);
         }
 
@@ -2530,11 +2594,12 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
-            response?.Text.Should().Be(expected);
+            response?.Text.ShouldBe(expected);
         }
 
         [Fact]
@@ -2543,16 +2608,17 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "List a few popular cookie recipes.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             model.UseJsonMode = true;
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -2563,23 +2629,24 @@ namespace Test.Mscc.GenerativeAI
             var prompt =
                 "List a few popular cookie recipes using this JSON schema: {'type': 'object', 'properties': { 'recipe_name': {'type': 'string'}}}";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             model.UseJsonMode = true;
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
         class Recipe
         {
             public string Name { get; set; }
-#if NET9_0
+#if NET9_0_OR_GREATER
             public required string RecipeName { get; set; }
 #endif
             public List<string> Ingredients { get; set; }
@@ -2591,7 +2658,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "List a few popular cookie recipes.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var generationConfig = new GenerateContentConfig()
             {
                 ResponseMimeType = "application/json", 
@@ -2603,15 +2670,34 @@ namespace Test.Mscc.GenerativeAI
                 generationConfig: generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
+        /// <summary>
+        /// Flight information
+        /// </summary>
+        [Json.Schema.Generation.Description("Schedule information for a flight")]
         class FlightSchedule
         {
+            /// <summary>
+            /// Flight time
+            /// </summary>
+            [Json.Schema.Generation.Description("Time of the flight")]
+#if NET9_0_OR_GREATER
+            public TimeOnly TimeOnly { get; set; }
+#else
+            [MaxLength(5)]
+            [Pattern("[0-9]{2}:[0-9]{2}")]
             public string Time { get; set; }
+#endif
+            /// <summary>
+            /// Flight destination
+            /// </summary>
+            [Description("Destination of the flight")]
             public string Destination { get; set; }
         }
 
@@ -2621,7 +2707,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Parse the time and city from the airport board shown in this image into a list.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             // Images
             var board = await TestExtensions.ReadImageFileBase64Async(
                 "https://raw.githubusercontent.com/mscraftsman/generative-ai/refs/heads/main/tests/Mscc.GenerativeAI/payload/timetable.png");
@@ -2631,7 +2717,8 @@ namespace Test.Mscc.GenerativeAI
             );
             var generationConfig = new GenerateContentConfig()
             {
-                ResponseMimeType = "application/json", ResponseSchema = Schema.FromType<List<FlightSchedule>>()
+                ResponseMimeType = "application/json", 
+                ResponseSchema = Schema.FromType<List<FlightSchedule>>()
             };
 
             // Act
@@ -2639,22 +2726,104 @@ namespace Test.Mscc.GenerativeAI
                 generationConfig: generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
+            _output.WriteLine($"Model: {response.ModelVersion}");
+            _output.WriteLine($"ResponseId: {response.ResponseId}");
             _output.WriteLine(response?.Text);
         }
 
+        class CalendarEvent
+        {
+            [System.ComponentModel.Description("Event name")]
+            public string Name { get; set; }
+            [System.ComponentModel.Description("Event date and time")]
+            public DateTime Date { get; set; }
+            [System.ComponentModel.Description("List of participants during the event")]
+            public List<string> Participants { get; set; }
+        }
+        
+        [Fact]
+        public async Task Generate_Content_Using_ResponseSchema_with_DateTime()
+        {
+            // Arrange
+            var systemInstruction = new Content("Extract the event information.");
+            var prompt = "Alice and Bob are going to a science fair on Friday.";
+            var model = _googleAi.GenerativeModel(model: _model,
+                systemInstruction: systemInstruction);
+            var config = new GenerateContentConfig()
+            {
+                ResponseMimeType = "application/json", 
+                ResponseSchema = Schema.FromType<CalendarEvent>(),
+            };
+            
+            // Act
+            var response = await model.GenerateContent(prompt,
+                generationConfig: config);
+            
+            // Assert
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
+            _output.WriteLine(response?.Text);
+        }
+
+        [Fact]
+        public async Task AddMedia_With_GCS_URI()
+        {
+            // Arrange
+            var request = new GenerateContentRequest();
+            var uri = "gs://cloud-samples-data/generative-ai/image/a-man-and-a-dog.png";
+
+            // Act
+            await request.AddMedia(uri);
+
+            // Assert
+            request.Contents.Count.ShouldBe(1);
+            request.Contents[0].Parts.Count.ShouldBe(1);
+            var part = request.Contents[0].Parts[0];
+            part.ShouldBeOfType<FileData>();
+            var fileData = part as FileData;
+            fileData.FileUri.ShouldBe(uri);
+            fileData.MimeType.ShouldBe(GenerativeAIExtensions.GetMimeType(uri));
+        }
+
+        [Fact]
+        public async Task Register_Files_from_GCS()
+        {
+	        // Arrange
+	        var requestOptions = new RequestOptions { ApiVersion = ApiVersion.V1Alpha };
+	        List<string> gcsUris = ["gs://cloud-samples-data/generative-ai/image/a-man-and-a-dog.png",
+		        "gs://generativeai-downloads/images/scones.jpg",
+		        "gs://cloud-samples-data/video/animals.mp4"];
+	        
+	        // Act
+	        var response = await _googleAi.RegisterFiles(gcsUris, requestOptions);
+	        
+	        // Assert
+	        response.ShouldBeOfType<RegisterFilesResponse>();
+        }
+        
         // Define the Instrument enum
+        /// <summary>
+        /// A list of instruments played in an orchestra.
+        /// </summary>
+        [Description("A list of instruments played in an orchestra.")]
+        //[Newtonsoft.Json.JsonConverter(typeof(JsonStringEnumConverter<Instrument>))]
         public enum Instrument
         {
-            [EnumMember(Value = "Percussion")] Percussion,
-            [EnumMember(Value = "String")] String,
-            [EnumMember(Value = "Woodwind")] Woodwind,
-            [EnumMember(Value = "Brass")] Brass,
-            [EnumMember(Value = "Keyboard")] Keyboard
+            [Description("Drums and cymbals")] Percussion,
+            String,
+            Woodwind,
+            Brass,
+            Keyboard
         }
 
         [Theory]
@@ -2665,7 +2834,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
 
             var generationConfig = new GenerateContentConfig
             {
@@ -2677,9 +2846,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt, generationConfig: generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine($"Response: {response.Text}");
 
             // Parse the enum (more robust error handling)
@@ -2699,7 +2869,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
 
             var generationConfig = new GenerateContentConfig
             {
@@ -2714,9 +2884,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine($"Response: {response.Text}");
 
             // Parse the enum (more robust error handling)
@@ -2736,7 +2907,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "List a few popular cookie recipes.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var generationConfig = new GenerateContentConfig()
             {
                 ResponseMimeType = "application/json",
@@ -2752,9 +2923,10 @@ namespace Test.Mscc.GenerativeAI
                 generationConfig: generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -2764,7 +2936,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "List a few popular cookie recipes.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var schema = """
                          {
                            "type": "object",
@@ -2824,9 +2996,10 @@ namespace Test.Mscc.GenerativeAI
                 generationConfig: generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -2842,7 +3015,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "List a few popular arny weapons with name and summary";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var options = new RequestOptions() { Timeout = TimeSpan.FromMinutes(3) };
             var generationConfig = new GenerateContentConfig()
             {
@@ -2855,9 +3028,10 @@ namespace Test.Mscc.GenerativeAI
                 generationConfig: generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -2867,11 +3041,11 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "List a few popular arny weapons with name and summary";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var generationConfig = new GenerateContentConfig()
             {
                 ResponseSchema =
-                    Schema.FromString("""{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"type":{"type":"string"},"topic":{"type":["string","null"]},"iptc":{"type":"object","additionalProperties":{"type":"number","minimum":0.0,"maximum":1.0}}..."""),
+                    Schema.FromString("""{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"type":{"type":"string"},"topic":{"type":["string","null"]},"iptc":{"type":"object","properties":"type":{"type":"string"},"additionalProperties":{"type":"number","minimum":0.0,"maximum":1.0}}}}"""),
                 ResponseMimeType = "application/json"
             };
 
@@ -2880,15 +3054,16 @@ namespace Test.Mscc.GenerativeAI
                 generationConfig: generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
-#if NET9_0
+#if NET9_0_OR_GREATER
         public record Root(
-            [Description("A list of menus, each representing a specific day.")]
+            [System.ComponentModel.Description("A list of menus, each representing a specific day.")]
             List<Menu> Menus);
 
         public record Menu(DateOnly Date, List<Meal> Meals);
@@ -2905,10 +3080,11 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "List a few popular cookie recipes.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var generationConfig = new GenerateContentConfig()
             {
-                ResponseMimeType = "application/json", ResponseSchema = Schema.FromType<Root>()
+                ResponseMimeType = "application/json", 
+                ResponseSchema = Schema.FromType<Root>()
             };
 
             // Act
@@ -2916,26 +3092,30 @@ namespace Test.Mscc.GenerativeAI
                 generationConfig: generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 #endif
 
-        [Fact(Skip = "ReadOnly declaration not accepted.")]
+        // [Fact(Skip = "Cannot implicitly convert type 'System.Dynamic.ExpandoObject' to 'Mscc.GenerativeAI.Schema'")]
+        [Fact]
         public async Task Generate_Content_Using_ResponseSchema_with_Dynamic()
         {
             // Arrange
             var prompt = "List a few popular cookie recipes.";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             dynamic schema = new ExpandoObject();
-            schema.Name = "dynamic";
+            schema.Name = "";
+            schema.Recipe = "";
 
             var generationConfig = new GenerateContentConfig()
             {
-                ResponseMimeType = "application/json", ResponseSchema = schema
+                ResponseMimeType = "application/json", 
+                ResponseSchema = Schema.FromObject(schema)
             };
 
             // Act
@@ -2943,9 +3123,10 @@ namespace Test.Mscc.GenerativeAI
                 generationConfig: generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             _output.WriteLine(response?.Text);
         }
 
@@ -2954,7 +3135,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             var base64Image =
                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -2969,12 +3150,13 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
-            response.Text.Should().Contain("red");
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Text.ShouldContain("red");
             _output.WriteLine(response?.Text);
         }
 
@@ -2984,7 +3166,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Parse the time and city from the airport board shown in this image into a list, in Markdown";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             // Images
             var board = await TestExtensions.ReadImageFileBase64Async(
                 "https://raw.githubusercontent.com/mscraftsman/generative-ai/refs/heads/main/tests/Mscc.GenerativeAI/payload/timetable.png");
@@ -2997,11 +3179,12 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3014,7 +3197,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var base64Image =
                 Convert.ToBase64String(
                     File.ReadAllBytes(Path.Combine(Environment.CurrentDirectory, "payload", filename)));
@@ -3036,12 +3219,13 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(parts, generationConfig);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
-            response.Text.Should().Contain(expected);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Text.ShouldContain(expected);
             _output.WriteLine(response?.Text);
         }
 
@@ -3073,12 +3257,13 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
-            response.Text.Should().Contain(expected);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Text.ShouldContain(expected);
             _output.WriteLine(response?.Text);
         }
 
@@ -3091,7 +3276,7 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey, apiVersion: ApiVersion.V1Alpha);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest(prompt);
             await request.AddMedia(uri);
 
@@ -3099,11 +3284,12 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3113,7 +3299,7 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Parse the time and city from the airport board shown in this image into a list, in Markdown";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest(prompt);
             await request.AddMedia(
                 "https://raw.githubusercontent.com/mscraftsman/generative-ai/refs/heads/main/tests/Mscc.GenerativeAI/payload/timetable.png",
@@ -3123,11 +3309,12 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3143,6 +3330,7 @@ namespace Test.Mscc.GenerativeAI
             "Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context")]
         [InlineData("Big_Buck_Bunny.mp4", "Video clip (CC BY 3.0) from https://peach.blender.org/download/")]
         [InlineData("GeminiDocumentProcessing.rtf", "Sample document in Rich Text Format")]
+        [InlineData("a11.txt", "Apollo 11 Flight Report")]
         public async Task Upload_File_Using_FileAPI(string filename, string displayName)
         {
             // Arrange
@@ -3151,20 +3339,21 @@ namespace Test.Mscc.GenerativeAI
             var model = _googleAi.GenerativeModel(_model);
 
             // Act
-            var response = await ((GoogleAI)genAi).UploadFile(filePath, displayName);
+            var response = await _googleAi.UploadFile(filePath, displayName);
 
             // Assert
-            response.Should().NotBeNull();
-            response.File.Should().NotBeNull();
-            response.File.Name.Should().NotBeNull();
-            response.File.DisplayName.Should().Be(displayName);
+            response.ShouldNotBeNull();
+            response.File.ShouldNotBeNull();
+            response.File.Name.ShouldNotBeNull();
+            response.File.DisplayName.ShouldBe(displayName);
             // response.File.MimeType.Should().Be("image/jpeg");
             // response.File.CreateTime.Should().BeGreaterThan(DateTime.Now.Add(TimeSpan.FromHours(48)));
             // response.File.ExpirationTime.Should().NotBeNull();
             // response.File.UpdateTime.Should().NotBeNull();
-            response.File.SizeBytes.Should().BeGreaterThan(0);
-            response.File.Sha256Hash.Should().NotBeNull();
-            response.File.Uri.Should().NotBeNull();
+            response.File.SizeBytes.ShouldNotBeNull();
+            response.File.SizeBytes.Value.ShouldBeGreaterThan(0);
+            response.File.Sha256Hash.ShouldNotBeNull();
+            response.File.Uri.ShouldNotBeNull();
             _output.WriteLine($"Uploaded file '{response?.File.DisplayName}' as: {response?.File.Uri}");
         }
 
@@ -3190,7 +3379,7 @@ namespace Test.Mscc.GenerativeAI
             };
 
             // Assert
-            await sut.Should().ThrowAsync<MaxUploadFileSizeException>();
+            await sut.ShouldThrowAsync<MaxUploadFileSizeException>();
 
             // House keeping
             File.Delete(filePath);
@@ -3217,17 +3406,18 @@ namespace Test.Mscc.GenerativeAI
             var response = await ((GoogleAI)genAi).UploadFile(filePath, displayName, resumable: true);
 
             // Assert
-            response.Should().NotBeNull();
-            response.File.Should().NotBeNull();
-            response.File.Name.Should().NotBeNull();
-            response.File.DisplayName.Should().Be(displayName);
+            response.ShouldNotBeNull();
+            response.File.ShouldNotBeNull();
+            response.File.Name.ShouldNotBeNull();
+            response.File.DisplayName.ShouldBe(displayName);
             // response.File.MimeType.Should().Be("image/jpeg");
             // response.File.CreateTime.Should().BeGreaterThan(DateTime.Now.Add(TimeSpan.FromHours(48)));
             // response.File.ExpirationTime.Should().NotBeNull();
             // response.File.UpdateTime.Should().NotBeNull();
-            response.File.SizeBytes.Should().BeGreaterThan(0);
-            response.File.Sha256Hash.Should().NotBeNull();
-            response.File.Uri.Should().NotBeNull();
+            response.File.SizeBytes.ShouldNotBeNull();
+            response.File.SizeBytes.Value.ShouldBeGreaterThan(0);
+            response.File.Sha256Hash.ShouldNotBeNull();
+            response.File.Uri.ShouldNotBeNull();
             _output.WriteLine($"Uploaded file '{response?.File.DisplayName}' as: {response?.File.Uri}");
 
             // House keeping
@@ -3257,17 +3447,18 @@ namespace Test.Mscc.GenerativeAI
                 var response = await ((GoogleAI)genAi).UploadFile(fs, displayName, mimeType);
 
                 // Assert
-                response.Should().NotBeNull();
-                response.File.Should().NotBeNull();
-                response.File.Name.Should().NotBeNull();
-                response.File.DisplayName.Should().Be(displayName);
+                response.ShouldNotBeNull();
+                response.File.ShouldNotBeNull();
+                response.File.Name.ShouldNotBeNull();
+                response.File.DisplayName.ShouldBe(displayName);
                 // response.File.MimeType.Should().Be("image/jpeg");
                 // response.File.CreateTime.Should().BeGreaterThan(DateTime.Now.Add(TimeSpan.FromHours(48)));
                 // response.File.ExpirationTime.Should().NotBeNull();
                 // response.File.UpdateTime.Should().NotBeNull();
-                response.File.SizeBytes.Should().BeGreaterThan(0);
-                response.File.Sha256Hash.Should().NotBeNull();
-                response.File.Uri.Should().NotBeNull();
+                response.File.SizeBytes.ShouldNotBeNull(); 
+                response.File.SizeBytes.Value.ShouldBeGreaterThan(0);
+                response.File.Sha256Hash.ShouldNotBeNull();
+                response.File.Uri.ShouldNotBeNull();
                 _output.WriteLine($"Uploaded file '{response?.File.DisplayName}' as: {response?.File.Uri}");
             }
         }
@@ -3283,12 +3474,13 @@ namespace Test.Mscc.GenerativeAI
             var sut = await ((GoogleAI)genAi).ListFiles();
 
             // Assert
-            sut.Should().NotBeNull();
-            sut.Files.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            sut.ShouldNotBeNull();
+            sut.Files.ShouldNotBeNull();
+            sut.Files.Count.ShouldBeGreaterThanOrEqualTo(1);
             sut.Files.ForEach(x =>
             {
                 _output.WriteLine(
-                    $"Display Name: {x.DisplayName} ({Enum.GetName(typeof(StateFileResource), x.State)})");
+                    $"Display Name: {x.DisplayName} ({Enum.GetName(typeof(FileResource.StateType), x.State)})");
                 _output.WriteLine(
                     $"File: {x.Name} (MimeType: {x.MimeType}, Size: {x.SizeBytes} bytes, Created: {x.CreateTime} UTC, Updated: {x.UpdateTime} UTC)");
                 _output.WriteLine($"Uri: {x.Uri}");
@@ -3308,7 +3500,7 @@ namespace Test.Mscc.GenerativeAI
             var sut = await model.GetFile(fileName);
 
             // Assert
-            sut.Should().NotBeNull();
+            sut.ShouldNotBeNull();
             _output.WriteLine($"Retrieved file '{sut.DisplayName}'");
             _output.WriteLine(
                 $"File: {sut.Name} (MimeType: {sut.MimeType}, Size: {sut.SizeBytes} bytes, Created: {sut.CreateTime} UTC, Updated: {sut.UpdateTime} UTC)");
@@ -3328,7 +3520,7 @@ namespace Test.Mscc.GenerativeAI
             var sut = await ((GoogleAI)googleAi).DownloadFile(fileName);
 
             // Assert
-            sut.Should().NotBeNull();
+            sut.ShouldNotBeNull();
 //            output.WriteLine($"Retrieved file '{sut.DisplayName}'");
 //            output.WriteLine(
 //                $"File: {sut.Name} (MimeType: {sut.MimeType}, Size: {sut.SizeBytes} bytes, Created: {sut.CreateTime} UTC, Updated: {sut.UpdateTime} UTC)");
@@ -3349,7 +3541,7 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.DeleteFile(fileName);
 
             // Assert
-            response.Should().NotBeNull();
+            response.ShouldNotBeNull();
             _output.WriteLine(response);
         }
 
@@ -3362,7 +3554,7 @@ namespace Test.Mscc.GenerativeAI
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            var file = files.Files.Where(x => x.MimeType.StartsWith("image/")).FirstOrDefault();
+            var file = files.Files.Where(x => x.MimeType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
             _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
             request.AddMedia(file);
 
@@ -3370,11 +3562,12 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3387,7 +3580,7 @@ namespace Test.Mscc.GenerativeAI
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("image/")))
+            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)))
             {
                 _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
                 request.AddMedia(file);
@@ -3397,11 +3590,12 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3414,7 +3608,7 @@ namespace Test.Mscc.GenerativeAI
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("audio/")))
+            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)))
             {
                 _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
                 request.AddMedia(file);
@@ -3424,18 +3618,18 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
         [Theory]
         [InlineData(Model.Gemini20Flash)]
         [InlineData(Model.Gemini20FlashLite)]
-        [InlineData(Model.Gemini20FlashThinking)]
         [InlineData(Model.Gemini20Pro)]
         [InlineData(Model.Gemini25Pro)]
         public async Task Describe_Audio_with_Timestamps(string modelName)
@@ -3461,11 +3655,12 @@ content";
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3481,7 +3676,7 @@ Do not make up any information that is not part of the audio and do not be verbo
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            var file = files.Files.Where(x => x.MimeType.StartsWith("audio/")).FirstOrDefault();
+            var file = files.Files.Where(x => x.MimeType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
             _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
             request.AddMedia(file);
 
@@ -3489,11 +3684,12 @@ Do not make up any information that is not part of the audio and do not be verbo
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3507,7 +3703,7 @@ Do not make up any information that is not part of the audio and do not be verbo
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            var file = files.Files.Where(x => x.MimeType.StartsWith("application/pdf")).FirstOrDefault();
+            var file = files.Files.Where(x => x.MimeType.StartsWith("application/pdf", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
             _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
             request.AddMedia(file);
 
@@ -3515,11 +3711,12 @@ Do not make up any information that is not part of the audio and do not be verbo
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3535,7 +3732,7 @@ Do not make up any information that is not part of the audio and do not be verbo
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            var file = files.Files.Where(x => x.MimeType.StartsWith(mimetype)).FirstOrDefault();
+            var file = files.Files.Where(x => x.MimeType.StartsWith(mimetype, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
             _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
             request.AddMedia(file);
 
@@ -3543,11 +3740,12 @@ Do not make up any information that is not part of the audio and do not be verbo
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3562,7 +3760,7 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            var file = files.Files.Where(x => x.MimeType.StartsWith("audio/")).FirstOrDefault();
+            var file = files.Files.Where(x => x.MimeType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
             _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
             request.AddMedia(file);
 
@@ -3570,11 +3768,12 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var responseStream = model.GenerateContentStream(request);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
                 // response.Text.Should().NotBeEmpty();
                 _output.WriteLine(response?.Text);
                 // response.UsageMetadata.Should().NotBeNull();
@@ -3596,7 +3795,7 @@ Use speaker A, speaker B, etc. to identify the speakers.
             model.UseServerSentEventsFormat = true;
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            var file = files.Files.Where(x => x.MimeType.StartsWith("audio/")).FirstOrDefault();
+            var file = files.Files.Where(x => x.MimeType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
             _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
             request.AddMedia(file);
 
@@ -3604,11 +3803,12 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var responseStream = model.GenerateContentStream(request);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
                 _output.WriteLine(response?.Text);
             }
         }
@@ -3622,7 +3822,7 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("video/")))
+            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("video/", StringComparison.OrdinalIgnoreCase)))
             {
                 _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
                 request.AddMedia(file);
@@ -3632,11 +3832,12 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3654,11 +3855,12 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3671,7 +3873,7 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest(prompt);
             var files = await ((GoogleAI)genAi).ListFiles();
-            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("video/")))
+            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("video/", StringComparison.OrdinalIgnoreCase)))
             {
                 _output.WriteLine($"File: {file.Name}\tName: '{file.DisplayName}'");
                 request.AddMedia(file);
@@ -3681,40 +3883,40 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
-        [Fact(Skip = "Bad Request due to FileData part")]
+        [Fact]
         public async Task Describe_Image_From_StorageBucket()
         {
             // Arrange
+            var uri = "gs://generativeai-downloads/images/scones.jpg";
             var prompt = "Describe the image with a creative description";
-            var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _vertexAi.GenerativeModel(model: _model);
             var generationConfig = new GenerateContentConfig
             {
                 Temperature = 0.4f, TopP = 1, TopK = 32, MaxOutputTokens = 2048
             };
             // var request = new GenerateContentRequest(prompt, generationConfig);
-            var request = new GenerateContentRequest(prompt);
-            await request.AddMedia(
-                "gs://generativeai-downloads/images/scones.jpg",
-                "image/jpeg");
+            var request = new GenerateContentRequest(prompt, generationConfig);
+            await request.AddMedia(uri, GenerativeAIExtensions.GetMimeType(uri), true);
 
             // Act
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3724,7 +3926,7 @@ Use speaker A, speaker B, etc. to identify the speakers.
             // Arrange
             var prompt = "Parse the time and city from the airport board shown in this image into a list, in Markdown";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest(prompt);
             await request.AddMedia(
                 "https://raw.githubusercontent.com/mscraftsman/generative-ai/refs/heads/main/tests/Mscc.GenerativeAI/payload/timetable.png");
@@ -3733,11 +3935,12 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3755,9 +3958,10 @@ Use speaker A, speaker B, etc. to identify the speakers.
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeNull();
             _output.WriteLine($"{response?.Text}");
         }
 
@@ -3809,33 +4013,34 @@ Answer:";
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeNull();
             _output.WriteLine($"{prompt} {response?.Text}");
         }
 
-        [Fact(Skip = "The 'gs' scheme is not supported.")]
+        [Fact]
         public async Task Multimodal_Video_Input()
         {
             // Arrange
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
-            var video = await TestExtensions.ReadImageFileBase64Async("gs://cloud-samples-data/video/animals.mp4");
+            var model = _vertexAi.GenerativeModel(model: _model);
+            var uri = "gs://cloud-samples-data/video/animals.mp4";
             var request = new GenerateContentRequest("What's in the video?");
-            request.Contents[0].Role = Role.User;
-            request.Contents[0].Parts.Add(new InlineData { MimeType = "video/mp4", Data = video });
+            request.AddMedia(uri);
 
             // Act
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
-            response.Text.Should().Contain("Zootopia");
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Text.ShouldContain("Zootopia");
             _output.WriteLine(response?.Text);
         }
 
@@ -3848,7 +4053,7 @@ Answer:";
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             var files = await ((GoogleAI)genAi).ListFiles();
-            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("audio/")))
+            foreach (var file in files.Files.Where(x => x.MimeType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)))
             {
                 _output.WriteLine($"File: {file.Name}");
                 request.Contents.Add(new Content
@@ -3862,8 +4067,8 @@ Answer:";
             var response = await model.CountTokens(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.TotalTokens.Should().BeGreaterOrEqualTo(expected);
+            response.ShouldNotBeNull();
+            response.TotalTokens.ShouldBeGreaterThanOrEqualTo(expected);
             _output.WriteLine($"Tokens: {response?.TotalTokens}");
         }
 
@@ -3875,13 +4080,13 @@ Answer:";
             var model = _googleAi.GenerativeModel(_model);
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             var files = await ((GoogleAI)genAi).ListFiles();
-            var file = files.Files.Where(x => x.MimeType.StartsWith("audio/")).FirstOrDefault();
+            var file = files.Files.Where(x => x.MimeType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
 
             // Act
             var response = await model.CountTokens(file);
 
             // Assert
-            response.Should().NotBeNull();
+            response.ShouldNotBeNull();
             _output.WriteLine($"Tokens: {response?.TotalTokens}");
         }
 
@@ -3892,11 +4097,11 @@ Answer:";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
 
             // Act
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be(Model.Gemini25ProExperimental);
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe(Model.Gemini25Pro.SanitizeModelName());
         }
 
         [Fact]
@@ -3906,7 +4111,7 @@ Answer:";
             var prompt =
                 "Parse the time and city from the airport board shown in this image into a list, in Markdown table";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest(prompt);
             await request.AddMedia(
                 "https://raw.githubusercontent.com/mscraftsman/generative-ai/refs/heads/main/tests/Mscc.GenerativeAI/payload/timetable.png");
@@ -3915,11 +4120,12 @@ Answer:";
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3929,7 +4135,7 @@ Answer:";
             // Arrange
             var prompt = "Parse the time and city from the airport board shown in this image into a list, in JSON";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest(prompt);
             await request.AddMedia(
                 "https://raw.githubusercontent.com/mscraftsman/generative-ai/refs/heads/main/tests/Mscc.GenerativeAI/payload/timetable.png");
@@ -3938,11 +4144,12 @@ Answer:";
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3952,7 +4159,7 @@ Answer:";
             // Arrange
             var prompt = "Parse the time and city from the airport board shown in this image into a list, in Markdown";
             var googleAi = new GoogleAI(apiKey: _fixture.ApiKey);
-            var model = _googleAi.GenerativeModel(model: _model);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
             var request = new GenerateContentRequest(prompt);
             request.Contents[0].Parts.Add(new FileData
             {
@@ -3965,11 +4172,12 @@ Answer:";
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And
-                .HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates.FirstOrDefault().Content.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.ShouldNotBeNull();
+            response.Candidates.FirstOrDefault().Content.Parts.Count.ShouldBeGreaterThanOrEqualTo(1);
             _output.WriteLine(response?.Text);
         }
 
@@ -3983,6 +4191,252 @@ Answer:";
                 yield return new[] { "What's the weather in the capital of the UK?" };
                 yield return new[] { "Send an email to gemini@example.com with the following subject 'Testing function calls' and describe Google Gemini's feature of Function Calling." };
             }
+        }
+
+        [Fact]
+        public async Task FileSearchStore_Create()
+        {
+            // Arrange
+            var model = new FileSearchStoresModel(logger: Logger);
+            // Act
+            var response = await model.Create();
+
+            // Assert
+            response.ShouldNotBeNull();
+            response.Name.ShouldNotBeEmpty();
+            response.CreateTime.ShouldNotBeNull();
+            response.CreateTime.Value.ShouldBeGreaterThan(DateTime.UtcNow.AddMinutes(-1));
+            response.UpdateTime.ShouldNotBeNull();
+            response.UpdateTime.Value.ShouldBeGreaterThan(DateTime.UtcNow.AddMinutes(-1));
+            _output.WriteLine($"Store name: {response.Name}");
+            _output.WriteLine($"  Created: {response.CreateTime} - Updated: {response.UpdateTime}");
+        }
+
+        [Fact]
+        public async Task FileSearchStore_List()
+        {
+            // Arrange
+            var model = new FileSearchStoresModel(logger: Logger);
+            
+            // Act
+            var response = await model.List();
+
+            // Assert
+            response.ShouldNotBeNull();
+            response.FileSearchStores.ShouldNotBeNull();
+            response.FileSearchStores.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.FileSearchStores.ForEach(store =>
+            {
+                store.Name.ShouldNotBeEmpty();
+                _output.WriteLine($"Store name: {store.Name}");
+                _output.WriteLine($"  Created: {store.CreateTime} - Updated: {store.UpdateTime}");
+            });
+        }
+
+        [Fact]
+        public async Task FileSearchStore_Get()
+        {
+            // Arrange
+            var model = new FileSearchStoresModel(logger: Logger);
+            var listResponse = await model.List();
+            var store = listResponse.FileSearchStores.FirstOrDefault();
+            
+            // Act
+            var response = await model.Get(store.Name);
+
+            // Assert
+            response.ShouldNotBeNull();
+            response.Name.ShouldNotBeEmpty();
+            // response.CreateTime.Should().BeAfter(DateTime.UtcNow.AddMinutes(-1));
+            // response.UpdateTime.Should().BeAfter(DateTime.UtcNow.AddMinutes(-1));
+            _output.WriteLine($"Store name: {response.Name}");
+            _output.WriteLine($"  Created: {response.CreateTime} - Updated: {response.UpdateTime}");
+        }
+
+        [Fact]
+        public async Task FileSearchStore_Delete()
+        {
+            // Arrange
+            var model = new FileSearchStoresModel(logger: Logger);
+            var listResponse = await model.List();
+            var store = listResponse.FileSearchStores.FirstOrDefault();
+            
+            // Act
+            var response = await model.Delete(store.Name, force: true);
+
+            // Assert
+            response.ShouldNotBeNull();
+        }
+
+        [Theory]
+        [InlineData("gemini.pdf",
+            "Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context")]
+        [InlineData("a11.txt", "Apollo 11 Flight Report")]
+        public async Task FileSearchStore_Upload(string filename, string displayName)
+        {
+            // Arrange
+            var filePath = Path.Combine(Environment.CurrentDirectory, "payload", filename);
+            var model = _googleAi.FileSearchStoresModel();
+            var operations = _googleAi.OperationsModel();
+            var listResponse = await model.List();
+            var store = listResponse.FileSearchStores.FirstOrDefault();
+
+            // Act
+            var response = await model.Upload(store.Name, filePath, displayName);
+            while (!response.Done)
+            {
+                Thread.Sleep(5000);
+                response = await operations.Get<CustomLongRunningOperation, CustomLongRunningOperation>(response);
+            }
+
+            // Assert
+            response.ShouldNotBeNull();
+            response.Name.ShouldNotBeEmpty();
+            _output.WriteLine($"Operation '{response?.Name}' Status: {response?.Done}");
+        }
+
+        [Fact]
+        public async Task FileSearchStore_ImportFile()
+        {
+            // Arrange
+            var files = await _googleAi.ListFiles();
+            var file = files.Files.FirstOrDefault(x => x.MimeType.StartsWith("text/", StringComparison.OrdinalIgnoreCase));
+            var model = _googleAi.FileSearchStoresModel();
+            var operations = _googleAi.OperationsModel();
+            var listResponse = await model.List();
+            var store = listResponse.FileSearchStores.FirstOrDefault();
+
+            // Act
+            var response = await model.ImportFile(store.Name, file.Name);
+            while (!response.Done)
+            {
+                Thread.Sleep(5000);
+                response = await operations.Get<Operation, Operation>(response);
+            }
+
+            // Assert
+            response.ShouldNotBeNull();
+            response.Name.ShouldNotBeEmpty();
+            _output.WriteLine($"Operation '{response?.Name}' Status: {response?.Done}");
+        }
+
+        [Fact]
+        public async Task FileSearchStore_Documents_List()
+        {
+            // Arrange
+            var model = _googleAi.FileSearchStoresModel();
+            var listResponse = await model.List();
+            var store = listResponse.FileSearchStores.FirstOrDefault(s => 
+                s.ActiveDocumentsCount > 0);
+            
+            // Act
+            var response = await model.Documents.List(store.Name);
+
+            // Assert
+            response.ShouldNotBeNull();
+            response.Documents.ShouldNotBeNull();
+            response.Documents.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Documents.ForEach(document =>
+            {
+                document.Name.ShouldNotBeEmpty();
+                _output.WriteLine($"Document: {document.Name}");
+                _output.WriteLine($"  Created: {document.CreateTime} - Updated: {document.UpdateTime}");
+            });
+        }
+
+        [Theory]
+        [InlineData("Can you tell me about Robert Graves", "")]
+        [InlineData("What were the first words on the moon?", "hhablrucai0e-cz7rit6wgzai")]
+        public async Task Generate_Content_using_FileSearch(string prompt, string storeName)
+        {
+            // Arrange
+            var genAi = new GoogleAI(_fixture.ApiKey);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
+
+            Tools tools = [new Tool()
+            {
+                FileSearch = new FileSearch() { Stores = [storeName] }
+            }];
+
+            // Act
+            var response = await model.GenerateContent(prompt, tools: tools);
+
+            // Assert
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            // response.Candidates![0].GroundingMetadata.Should().NotBeNull();
+            // response.Candidates![0].GroundingMetadata!.GroundingChunks.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            // response.Candidates![0].GroundingMetadata!.GroundingSupports.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            _output.WriteLine(string.Join(Environment.NewLine,
+                response.Candidates![0].Content!.Parts
+                    .Select(x => x.Text)
+                    .ToArray()));
+            // response.Candidates![0].GroundingMetadata!.GroundingChunks?
+            //     .ForEach(c =>
+            //         _output.WriteLine($"{c!.RetrievedContext!.Title} - {c!.RetrievedContext!.Text}"));
+        }
+
+        [Theory]
+        [InlineData("Can you tell me about Robert Graves", "")]
+        [InlineData("What were the first words on the moon?", "ss6mpb0bl603-tdpjmrj7fxgk")]
+        public async Task Generate_Content_using_Fluent_FileSearch(string prompt, string storeName)
+        {
+            // Arrange
+            var genAi = new GoogleAI(_fixture.ApiKey);
+            var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
+            if (string.IsNullOrEmpty(storeName))
+            {
+	            var fileSearchStoresModel = _googleAi.FileSearchStoresModel();
+	            var listResponse = await fileSearchStoresModel.List();
+	            var store = listResponse.FileSearchStores
+		            .FirstOrDefault(s => s.ActiveDocumentsCount > 0);
+	            storeName = store.Name;
+            }
+            storeName = storeName.SanitizeFileSearchStoreName();
+
+            var request = new GenerateContentRequest(prompt);
+            request
+	            .WithTools()
+	            .UseFileSearch([storeName]);
+	        
+            // Act
+            var response = await model.GenerateContent(request);
+	        
+            // Assert
+            response.ShouldNotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            // response.Candidates![0].GroundingMetadata.Should().NotBeNull();
+            // response.Candidates![0].GroundingMetadata!.GroundingChunks.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            // response.Candidates![0].GroundingMetadata!.GroundingSupports.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            _output.WriteLine(string.Join(Environment.NewLine,
+                response.Candidates![0].Content!.Parts
+                    .Select(x => x.Text)
+                    .ToArray()));
+            // response.Candidates![0].GroundingMetadata!.GroundingChunks?
+            //     .ForEach(c =>
+            //         _output.WriteLine($"{c!.RetrievedContext!.Title} - {c!.RetrievedContext!.Text}"));
+        }
+
+        [Fact]
+        public async Task Generate_Content_using_Fluent_Google_Search()
+        {
+	        // Arrange
+	        var model = _googleAi.GenerativeModel(model: Model.Gemini25Flash);
+	        var request = new GenerateContentRequest("What is AI?");
+	        request
+		        .WithTools()
+		        .UseGoogleSearch()
+		        .UseUrlContext();
+	        
+	        // Act
+	        var response = await model.GenerateContent(request);
+	        
+	        // Assert
+	        response.ShouldNotBeNull();
+	        _output.WriteLine(response.Text);
         }
     }
 }

@@ -11,6 +11,143 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 ### Fixed
 
+## 3.1.0
+
+### Changed
+
+- bump version
+
+## 3.0.2
+
+### Changed
+
+- bump version
+
+## 3.0.1
+
+### Changed
+
+- bump version
+
+## 3.0.0
+
+see main Changelog
+
+## 2.9.8
+
+### Added
+
+- add constructor parameter `accessToken` #157 (81ad7f9)
+
+### Changed
+
+- bump version
+
+## 2.9.7
+
+### Changed
+
+- bump version
+
+## 2.9.6
+
+### Changed
+
+- bump version
+
+## 2.9.5
+
+### Changed
+
+- bump version
+
+## 2.9.4
+
+### Changed
+
+- Bump Google.Apis.Auth from 1.72.0 to 1.73.0 (f11aa7d)
+- bump version
+
+## 2.9.3
+
+### Changed
+
+- bump version
+
+## 2.9.2
+
+### Changed
+
+- bump version
+
+## 2.9.1
+
+### Added
+
+- add .NET 10.0 targeting
+
+### Changed
+
+- bump version
+
+## 2.9.0
+
+### Changed
+
+- bump version
+
+## 2.8.25
+
+### Changed
+
+- bump version
+
+## 2.8.24
+
+### Changed
+
+- bump version
+
+## 2.8.23
+
+### Changed
+
+- bump version
+
+## 2.8.22
+
+### Changed
+
+- bump version
+
+## 2.8.21
+
+### Changed
+
+- bump version
+
+## 2.8.20
+
+### Added
+
+- add handling of Application Default Credentials (ADC) (a9d4128)
+
+## 2.8.19
+
+### Changed
+
+## 2.8.18
+
+### Changed
+
+- bump version
+
+## 2.8.17
+
+### Changed
+
+- bump version
+
 ## 2.8.16
 
 ### Changed

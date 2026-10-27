@@ -1,12 +1,9 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
+using Microsoft.Extensions.Logging;
+using Mscc.GenerativeAI.Types;
 using System;
-using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-#endif
-using Microsoft.Extensions.Logging;
-using System.Text;
 
 namespace Mscc.GenerativeAI
 {
@@ -25,9 +22,9 @@ namespace Mscc.GenerativeAI
 
         private string Url => _useVertexAi ? UrlVertexAi : UrlGoogleAi;
         
-        private string Method => GenerativeAI.Method.Predict;
+        private string Method => GenerativeAI.Types.Method.Predict;
         
-        internal bool IsVertexAI => _useVertexAi;
+        internal override bool IsVertexAI => _useVertexAi;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ImageGenerationModel"/> class.
@@ -64,10 +61,15 @@ namespace Mscc.GenerativeAI
         /// </summary>
         /// <param name="projectId">Identifier of the Google Cloud project</param>
         /// <param name="region">Region to use</param>
+        /// <param name="accessToken">Access token for the Google Cloud project.</param>
         /// <param name="model">Model to use</param>
         /// <param name="logger">Optional. Logger instance used for logging</param>
-        public ImageGenerationModel(string? projectId = null, string? region = null,
-            string? model = null, IHttpClientFactory? httpClientFactory = null, ILogger? logger = null) : base(projectId, region, model, httpClientFactory, logger)
+        public ImageGenerationModel(string? projectId = null, 
+	        string? region = null,
+	        string? accessToken = null,
+            string? model = null,
+	        IHttpClientFactory? httpClientFactory = null,
+	        ILogger? logger = null) : base(projectId, region, model, accessToken, httpClientFactory, logger)
         {
             _useVertexAi = true;
         }

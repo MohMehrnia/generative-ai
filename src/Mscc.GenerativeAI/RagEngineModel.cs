@@ -1,14 +1,13 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
+using Microsoft.Extensions.Logging;
+using Mscc.GenerativeAI.Types;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
-using System.Threading;
-using System.Threading.Tasks;
-#endif
-using Microsoft.Extensions.Logging;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using ArgumentNullException = System.ArgumentNullException;
 
 namespace Mscc.GenerativeAI
@@ -40,6 +39,7 @@ namespace Mscc.GenerativeAI
         /// </summary>
         /// <param name="projectId"></param>
         /// <param name="region"></param>
+        /// <param name="accessToken">Access token for the Google Cloud project.</param>
         /// <param name="model"></param>
         /// <param name="generationConfig"></param>
         /// <param name="safetySettings"></param>
@@ -48,7 +48,9 @@ namespace Mscc.GenerativeAI
         /// <param name="toolConfig"></param>
         /// <param name="httpClientFactory">Optional. The <see cref="IHttpClientFactory"/> to use for creating HttpClient instances.</param>
         /// <param name="logger">Optional. Logger instance used for logging</param>
-        internal RagEngineModel(string? projectId = null, string? region = null,
+        internal RagEngineModel(string? projectId = null, 
+	        string? region = null,
+	        string? accessToken = null,
             string? model = null,
             GenerationConfig? generationConfig = null,
             List<SafetySetting>? safetySettings = null,
@@ -56,7 +58,7 @@ namespace Mscc.GenerativeAI
             Content? systemInstruction = null,
             ToolConfig? toolConfig = null,
             IHttpClientFactory? httpClientFactory = null, 
-            ILogger? logger = null) : base(projectId, region, model, httpClientFactory, logger)
+            ILogger? logger = null) : base(projectId, region, model, accessToken, httpClientFactory, logger)
         {
         }
 
@@ -379,7 +381,7 @@ namespace Mscc.GenerativeAI
             RequestOptions? requestOptions = null, 
             CancellationToken cancellationToken = default)
         {
-            var method = GenerativeAI.Method.RetrieveContexts;
+            var method = GenerativeAI.Types.Method.RetrieveContexts;
             var url = "{BaseUrlVertexAi}:{method}";
             return await PostAsync<RagRetrievalQueryRequest, RagQueryResponse>(request, url, method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
         }
@@ -395,11 +397,11 @@ namespace Mscc.GenerativeAI
         /// <param name="requestOptions">Options for the request.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns></returns>
-        public async Task<RagQueryResponse> RetrievalQuery(RagResource[] ragResources,
+        public async Task<RagQueryResponse> RetrievalQuery(List<VertexRagStoreRagResource> ragResources,
             string text,
             RagRetrievalConfig? ragRetrievalConfig,
             float? vectorDistanceThreshold,
-            float? similarityTopK,
+            int? similarityTopK,
             RequestOptions? requestOptions = null, 
             CancellationToken cancellationToken = default)
         {

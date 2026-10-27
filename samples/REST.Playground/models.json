@@ -1,56 +1,6 @@
 {
   "models": [
     {
-      "description": "Obtain a distributed representation of a text.",
-      "displayName": "Embedding Gecko",
-      "inputTokenLimit": 1024,
-      "name": "models/embedding-gecko-001",
-      "outputTokenLimit": 1,
-      "supportedGenerationMethods": [
-        "embedText",
-        "countTextTokens"
-      ],
-      "version": "001"
-    },
-    {
-      "description": "Gemini 2.5 Pro Preview 03-25",
-      "displayName": "Gemini 2.5 Pro Preview 03-25",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.5-pro-preview-03-25",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-preview-03-25"
-    },
-    {
-      "description": "Preview release (April 17th, 2025) of Gemini 2.5 Flash",
-      "displayName": "Gemini 2.5 Flash Preview 05-20",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.5-flash-preview-05-20",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-preview-05-20"
-    },
-    {
       "description": "Stable version of Gemini 2.5 Flash, our mid-size multimodal model that supports up to 1 million tokens, released in June of 2025.",
       "displayName": "Gemini 2.5 Flash",
       "inputTokenLimit": 1048576,
@@ -70,63 +20,6 @@
       "version": "001"
     },
     {
-      "description": "Preview release (June 11th, 2025) of Gemini 2.5 Flash-Lite",
-      "displayName": "Gemini 2.5 Flash-Lite Preview 06-17",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.5-flash-lite-preview-06-17",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-preview-06-17"
-    },
-    {
-      "description": "Preview release (May 6th, 2025) of Gemini 2.5 Pro",
-      "displayName": "Gemini 2.5 Pro Preview 05-06",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.5-pro-preview-05-06",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-preview-05-06"
-    },
-    {
-      "description": "Preview release (June 5th, 2025) of Gemini 2.5 Pro",
-      "displayName": "Gemini 2.5 Pro Preview",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.5-pro-preview-06-05",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-preview-06-05"
-    },
-    {
       "description": "Stable release (June 17th, 2025) of Gemini 2.5 Pro",
       "displayName": "Gemini 2.5 Pro",
       "inputTokenLimit": 1048576,
@@ -144,23 +37,6 @@
       "topK": 64,
       "topP": 0.95,
       "version": "2.5"
-    },
-    {
-      "description": "Gemini 2.0 Flash Experimental",
-      "displayName": "Gemini 2.0 Flash Experimental",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-flash-exp",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "bidiGenerateContent"
-      ],
-      "temperature": 1,
-      "topK": 40,
-      "topP": 0.95,
-      "version": "2.0"
     },
     {
       "description": "Gemini 2.0 Flash",
@@ -252,173 +128,6 @@
       "version": "2.0"
     },
     {
-      "description": "Gemini 2.0 Flash Preview Image Generation",
-      "displayName": "Gemini 2.0 Flash Preview Image Generation",
-      "inputTokenLimit": 32768,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-flash-preview-image-generation",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.0"
-    },
-    {
-      "description": "Preview release (February 5th, 2025) of Gemini 2.0 Flash-Lite",
-      "displayName": "Gemini 2.0 Flash-Lite Preview 02-05",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-flash-lite-preview-02-05",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "topK": 40,
-      "topP": 0.95,
-      "version": "preview-02-05"
-    },
-    {
-      "description": "Preview release (February 5th, 2025) of Gemini 2.0 Flash-Lite",
-      "displayName": "Gemini 2.0 Flash-Lite Preview",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-flash-lite-preview",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "topK": 40,
-      "topP": 0.95,
-      "version": "preview-02-05"
-    },
-    {
-      "description": "Experimental release (March 25th, 2025) of Gemini 2.5 Pro",
-      "displayName": "Gemini 2.0 Pro Experimental",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-pro-exp",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-exp-03-25"
-    },
-    {
-      "description": "Experimental release (March 25th, 2025) of Gemini 2.5 Pro",
-      "displayName": "Gemini 2.0 Pro Experimental 02-05",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-pro-exp-02-05",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-exp-03-25"
-    },
-    {
-      "description": "Experimental release (March 25th, 2025) of Gemini 2.5 Pro",
-      "displayName": "Gemini Experimental 1206",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-exp-1206",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-exp-03-25"
-    },
-    {
-      "description": "Preview release (April 17th, 2025) of Gemini 2.5 Flash",
-      "displayName": "Gemini 2.5 Flash Preview 05-20",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-flash-thinking-exp-01-21",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-preview-05-20"
-    },
-    {
-      "description": "Preview release (April 17th, 2025) of Gemini 2.5 Flash",
-      "displayName": "Gemini 2.5 Flash Preview 05-20",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-flash-thinking-exp",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-preview-05-20"
-    },
-    {
-      "description": "Preview release (April 17th, 2025) of Gemini 2.5 Flash",
-      "displayName": "Gemini 2.5 Flash Preview 05-20",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-flash-thinking-exp-1219",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens",
-        "createCachedContent",
-        "batchGenerateContent"
-      ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.5-preview-05-20"
-    },
-    {
       "description": "Gemini 2.5 Flash Preview TTS",
       "displayName": "Gemini 2.5 Flash Preview TTS",
       "inputTokenLimit": 8192,
@@ -443,28 +152,13 @@
       "outputTokenLimit": 16384,
       "supportedGenerationMethods": [
         "countTokens",
-        "generateContent"
+        "generateContent",
+        "batchGenerateContent"
       ],
       "temperature": 1,
       "topK": 64,
       "topP": 0.95,
       "version": "gemini-2.5-pro-preview-tts-2025-05-19"
-    },
-    {
-      "description": "LearnLM 2.0 Flash Experimental",
-      "displayName": "LearnLM 2.0 Flash Experimental",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/learnlm-2.0-flash-experimental",
-      "outputTokenLimit": 32768,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens"
-      ],
-      "temperature": 1,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.0"
     },
     {
       "displayName": "Gemma 3 1B",
@@ -631,51 +325,17 @@
       "displayName": "Nano Banana",
       "inputTokenLimit": 32768,
       "maxTemperature": 1,
-      "name": "models/gemini-2.5-flash-image-preview",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens"
-      ],
-      "temperature": 1,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.0"
-    },
-    {
-      "description": "Gemini 2.5 Flash Preview Image",
-      "displayName": "Nano Banana",
-      "inputTokenLimit": 32768,
-      "maxTemperature": 1,
       "name": "models/gemini-2.5-flash-image",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "generateContent",
-        "countTokens"
-      ],
-      "temperature": 1,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "2.0"
-    },
-    {
-      "description": "Gemini 2.5 Flash Preview Sep 2025",
-      "displayName": "Gemini 2.5 Flash Preview Sep 2025",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.5-flash-preview-09-2025",
-      "outputTokenLimit": 65536,
+      "outputTokenLimit": 32768,
       "supportedGenerationMethods": [
         "generateContent",
         "countTokens",
-        "createCachedContent",
         "batchGenerateContent"
       ],
       "temperature": 1,
-      "thinking": true,
       "topK": 64,
       "topP": 0.95,
-      "version": "Gemini 2.5 Flash Preview 09-2025"
+      "version": "2.0"
     },
     {
       "description": "Preview release (Septempber 25th, 2025) of Gemini 2.5 Flash-Lite",
@@ -695,6 +355,136 @@
       "topK": 64,
       "topP": 0.95,
       "version": "2.5-preview-09-25"
+    },
+    {
+      "description": "Gemini 3 Pro Preview",
+      "displayName": "Gemini 3 Pro Preview",
+      "inputTokenLimit": 1048576,
+      "maxTemperature": 2,
+      "name": "models/gemini-3-pro-preview",
+      "outputTokenLimit": 65536,
+      "supportedGenerationMethods": [
+        "generateContent",
+        "countTokens",
+        "createCachedContent",
+        "batchGenerateContent"
+      ],
+      "temperature": 1,
+      "thinking": true,
+      "topK": 64,
+      "topP": 0.95,
+      "version": "3-pro-preview-11-2025"
+    },
+    {
+      "description": "Gemini 3 Flash Preview",
+      "displayName": "Gemini 3 Flash Preview",
+      "inputTokenLimit": 1048576,
+      "maxTemperature": 2,
+      "name": "models/gemini-3-flash-preview",
+      "outputTokenLimit": 65536,
+      "supportedGenerationMethods": [
+        "generateContent",
+        "countTokens",
+        "createCachedContent",
+        "batchGenerateContent"
+      ],
+      "temperature": 1,
+      "thinking": true,
+      "topK": 64,
+      "topP": 0.95,
+      "version": "3-flash-preview-12-2025"
+    },
+    {
+      "description": "Gemini 3.1 Pro Preview",
+      "displayName": "Gemini 3.1 Pro Preview",
+      "inputTokenLimit": 1048576,
+      "maxTemperature": 2,
+      "name": "models/gemini-3.1-pro-preview",
+      "outputTokenLimit": 65536,
+      "supportedGenerationMethods": [
+        "generateContent",
+        "countTokens",
+        "createCachedContent",
+        "batchGenerateContent"
+      ],
+      "temperature": 1,
+      "thinking": true,
+      "topK": 64,
+      "topP": 0.95,
+      "version": "3.1-pro-preview-01-2026"
+    },
+    {
+      "description": "Gemini 3.1 Pro Preview optimized for custom tool usage",
+      "displayName": "Gemini 3.1 Pro Preview Custom Tools",
+      "inputTokenLimit": 1048576,
+      "maxTemperature": 2,
+      "name": "models/gemini-3.1-pro-preview-customtools",
+      "outputTokenLimit": 65536,
+      "supportedGenerationMethods": [
+        "generateContent",
+        "countTokens",
+        "createCachedContent",
+        "batchGenerateContent"
+      ],
+      "temperature": 1,
+      "thinking": true,
+      "topK": 64,
+      "topP": 0.95,
+      "version": "3.1-pro-preview-01-2026"
+    },
+    {
+      "description": "Gemini 3 Pro Image Preview",
+      "displayName": "Nano Banana Pro",
+      "inputTokenLimit": 131072,
+      "maxTemperature": 1,
+      "name": "models/gemini-3-pro-image-preview",
+      "outputTokenLimit": 32768,
+      "supportedGenerationMethods": [
+        "generateContent",
+        "countTokens",
+        "batchGenerateContent"
+      ],
+      "temperature": 1,
+      "thinking": true,
+      "topK": 64,
+      "topP": 0.95,
+      "version": "3.0"
+    },
+    {
+      "description": "Gemini 3 Pro Image Preview",
+      "displayName": "Nano Banana Pro",
+      "inputTokenLimit": 131072,
+      "maxTemperature": 1,
+      "name": "models/nano-banana-pro-preview",
+      "outputTokenLimit": 32768,
+      "supportedGenerationMethods": [
+        "generateContent",
+        "countTokens",
+        "batchGenerateContent"
+      ],
+      "temperature": 1,
+      "thinking": true,
+      "topK": 64,
+      "topP": 0.95,
+      "version": "3.0"
+    },
+    {
+      "description": "Gemini 3.1 Flash Image Preview.",
+      "displayName": "Nano Banana 2",
+      "inputTokenLimit": 65536,
+      "maxTemperature": 1,
+      "name": "models/gemini-3.1-flash-image-preview",
+      "outputTokenLimit": 65536,
+      "supportedGenerationMethods": [
+        "generateContent",
+        "countTokens",
+        "batchGenerateContent"
+      ],
+      "temperature": 1,
+      "thinking": true,
+      "topK": 64,
+      "topP": 0.95,
+      "version": "3.0"
     },
     {
       "description": "Gemini Robotics-ER 1.5 Preview",
@@ -731,52 +521,21 @@
       "version": "Gemini 2.5 Computer Use Preview 10-2025"
     },
     {
-      "description": "Obtain a distributed representation of a text.",
-      "displayName": "Embedding 001",
-      "inputTokenLimit": 2048,
-      "name": "models/embedding-001",
-      "outputTokenLimit": 1,
+      "description": "Preview release (December 12th, 2025) of Deep Research Pro",
+      "displayName": "Deep Research Pro Preview (Dec-12-2025)",
+      "inputTokenLimit": 131072,
+      "maxTemperature": 2,
+      "name": "models/deep-research-pro-preview-12-2025",
+      "outputTokenLimit": 65536,
       "supportedGenerationMethods": [
-        "embedContent"
-      ],
-      "version": "001"
-    },
-    {
-      "description": "Obtain a distributed representation of a text.",
-      "displayName": "Text Embedding 004",
-      "inputTokenLimit": 2048,
-      "name": "models/text-embedding-004",
-      "outputTokenLimit": 1,
-      "supportedGenerationMethods": [
-        "embedContent"
-      ],
-      "version": "004"
-    },
-    {
-      "description": "Obtain a distributed representation of a text.",
-      "displayName": "Gemini Embedding Experimental 03-07",
-      "inputTokenLimit": 8192,
-      "name": "models/gemini-embedding-exp-03-07",
-      "outputTokenLimit": 1,
-      "supportedGenerationMethods": [
-        "embedContent",
-        "countTextTokens",
+        "generateContent",
         "countTokens"
       ],
-      "version": "exp-03-07"
-    },
-    {
-      "description": "Obtain a distributed representation of a text.",
-      "displayName": "Gemini Embedding Experimental",
-      "inputTokenLimit": 8192,
-      "name": "models/gemini-embedding-exp",
-      "outputTokenLimit": 1,
-      "supportedGenerationMethods": [
-        "embedContent",
-        "countTextTokens",
-        "countTokens"
-      ],
-      "version": "exp-03-07"
+      "temperature": 1,
+      "thinking": true,
+      "topK": 64,
+      "topP": 0.95,
+      "version": "deepthink-exp-05-20"
     },
     {
       "description": "Obtain a distributed representation of a text.",
@@ -805,39 +564,6 @@
       "topK": 40,
       "topP": 1,
       "version": "001"
-    },
-    {
-      "description": "Vertex served Imagen 3.0 002 model",
-      "displayName": "Imagen 3.0",
-      "inputTokenLimit": 480,
-      "name": "models/imagen-3.0-generate-002",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "predict"
-      ],
-      "version": "002"
-    },
-    {
-      "description": "Vertex served Imagen 4.0 model",
-      "displayName": "Imagen 4 (Preview)",
-      "inputTokenLimit": 480,
-      "name": "models/imagen-4.0-generate-preview-06-06",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "predict"
-      ],
-      "version": "01"
-    },
-    {
-      "description": "Vertex served Imagen 4.0 ultra model",
-      "displayName": "Imagen 4 Ultra (Preview)",
-      "inputTokenLimit": 480,
-      "name": "models/imagen-4.0-ultra-generate-preview-06-06",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "predict"
-      ],
-      "version": "01"
     },
     {
       "description": "Vertex served Imagen 4.0 model",
@@ -884,28 +610,6 @@
       "version": "2.0"
     },
     {
-      "description": "Veo 3 preview.",
-      "displayName": "Veo 3",
-      "inputTokenLimit": 480,
-      "name": "models/veo-3.0-generate-preview",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "predictLongRunning"
-      ],
-      "version": "3.0"
-    },
-    {
-      "description": "Veo 3 fast preview.",
-      "displayName": "Veo 3 fast",
-      "inputTokenLimit": 480,
-      "name": "models/veo-3.0-fast-generate-preview",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "predictLongRunning"
-      ],
-      "version": "3.0"
-    },
-    {
       "description": "Veo 3",
       "displayName": "Veo 3",
       "inputTokenLimit": 480,
@@ -928,85 +632,26 @@
       "version": "3.0"
     },
     {
-      "description": "Gemini 2.5 Flash Preview Native Audio Dialog",
-      "displayName": "Gemini 2.5 Flash Preview Native Audio Dialog",
-      "inputTokenLimit": 131072,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.5-flash-preview-native-audio-dialog",
+      "description": "Veo 3.1",
+      "displayName": "Veo 3.1",
+      "inputTokenLimit": 480,
+      "name": "models/veo-3.1-generate-preview",
       "outputTokenLimit": 8192,
       "supportedGenerationMethods": [
-        "countTokens",
-        "bidiGenerateContent"
+        "predictLongRunning"
       ],
-      "temperature": 1,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "gemini-2.5-flash-preview-native-audio-dialog-2025-05-19"
+      "version": "3.1"
     },
     {
-      "description": "Gemini 2.5 Flash Exp Native Audio Thinking Dialog",
-      "displayName": "Gemini 2.5 Flash Exp Native Audio Thinking Dialog",
-      "inputTokenLimit": 131072,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.5-flash-exp-native-audio-thinking-dialog",
+      "description": "Veo 3.1 fast",
+      "displayName": "Veo 3.1 fast",
+      "inputTokenLimit": 480,
+      "name": "models/veo-3.1-fast-generate-preview",
       "outputTokenLimit": 8192,
       "supportedGenerationMethods": [
-        "countTokens",
-        "bidiGenerateContent"
+        "predictLongRunning"
       ],
-      "temperature": 1,
-      "thinking": true,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "gemini-2.5-flash-exp-native-audio-thinking-dialog-2025-05-19"
-    },
-    {
-      "description": "Gemini 2.0 Flash 001",
-      "displayName": "Gemini 2.0 Flash 001",
-      "inputTokenLimit": 131072,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.0-flash-live-001",
-      "outputTokenLimit": 8192,
-      "supportedGenerationMethods": [
-        "bidiGenerateContent",
-        "countTokens"
-      ],
-      "temperature": 1,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "001"
-    },
-    {
-      "description": "Gemini Live 2.5 Flash Preview",
-      "displayName": "Gemini Live 2.5 Flash Preview",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-live-2.5-flash-preview",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "bidiGenerateContent",
-        "countTokens"
-      ],
-      "temperature": 1,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "001"
-    },
-    {
-      "description": "Gemini 2.5 Flash Live Preview",
-      "displayName": "Gemini 2.5 Flash Live Preview",
-      "inputTokenLimit": 1048576,
-      "maxTemperature": 2,
-      "name": "models/gemini-2.5-flash-live-preview",
-      "outputTokenLimit": 65536,
-      "supportedGenerationMethods": [
-        "bidiGenerateContent",
-        "countTokens"
-      ],
-      "temperature": 1,
-      "topK": 64,
-      "topP": 0.95,
-      "version": "001"
+      "version": "3.1"
     },
     {
       "description": "Latest release of Gemini 2.5 Flash Native Audio",
@@ -1041,6 +686,34 @@
       "topK": 64,
       "topP": 0.95,
       "version": "gemini-2.5-flash-preview-native-audio-dialog-2025-05-19"
+    },
+    {
+      "description": "Gemini 2.5 Flash Native Audio Preview 12-2025",
+      "displayName": "Gemini 2.5 Flash Native Audio Preview 12-2025",
+      "inputTokenLimit": 131072,
+      "maxTemperature": 2,
+      "name": "models/gemini-2.5-flash-native-audio-preview-12-2025",
+      "outputTokenLimit": 8192,
+      "supportedGenerationMethods": [
+        "countTokens",
+        "bidiGenerateContent"
+      ],
+      "temperature": 1,
+      "thinking": true,
+      "topK": 64,
+      "topP": 0.95,
+      "version": "12-2025"
+    },
+    {
+      "description": "Lyria Realtime Experimental",
+      "displayName": "Lyria Realtime Experimental",
+      "inputTokenLimit": 1048576,
+      "name": "models/lyria-realtime-exp",
+      "outputTokenLimit": 65536,
+      "supportedGenerationMethods": [
+        "bidiGenerateMusic"
+      ],
+      "version": "lyria-realtime-exp"
     }
   ]
 }

@@ -1,16 +1,10 @@
-﻿#if NET472_OR_GREATER || NETSTANDARD2_0
+﻿using Mscc.GenerativeAI;
+using Mscc.GenerativeAI.Types;
+using Shouldly;
 using System;
 using System.IO;
-using System.Net.Http;
+using System.Linq;
 using System.Threading.Tasks;
-#endif
-#if NET9_0
-using System;
-using System.IO;
-using System.Threading.Tasks;
-#endif
-using FluentAssertions;
-using Mscc.GenerativeAI;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -27,10 +21,10 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
 
             // Act
-            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
 
             // Assert
-            vertexAi.Should().NotBeNull();
+            vertexAi.ShouldNotBeNull();
         }
 
         [Fact]
@@ -38,42 +32,42 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var expected = Environment.GetEnvironmentVariable("GOOGLE_AI_MODEL") ?? Model.ImageText;
-            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
 
             // Act
             var model = vertexAi.ImageTextModel();
             
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{expected.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{expected.SanitizeModelName()}");
         }
 
         [Fact]
         public void Initialize_Default_Model()
         {
             // Arrange
-            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
 
             // Act
             var model = vertexAi.ImageTextModel();
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{Model.ImageText.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{Model.ImageText.SanitizeModelName()}");
         }
 
         [Fact]
         public void Initialize_Model()
         {
             // Arrange
-            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
 
             // Act
             var model = vertexAi.ImageTextModel(model: _model);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{Model.ImageText.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{Model.ImageText.SanitizeModelName()}");
         }
 
         [Theory]
@@ -83,20 +77,19 @@ namespace Test.Mscc.GenerativeAI
         public async Task Get_Image_Captions(string filename, string expected)
         {
             // Arrange
-            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertexAi.ImageTextModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var base64Image = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(Environment.CurrentDirectory, "payload", filename)));
 
             // Act
             var response = await model.GetCaptions(base64Image);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Predictions.Should().NotBeNull()
-                .And.HaveCountGreaterThanOrEqualTo(1)
-                .And.HaveCountLessThanOrEqualTo(8);
-            response.Predictions[0].Should().Contain(expected);
+            response.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeEmpty();
+            response.Predictions.Count().ShouldBeLessThanOrEqualTo(8);
+            response.Predictions[0].ShouldContain(expected);
             foreach (var item in response.Predictions)
             {
                 output.WriteLine($"Information: {item}");
@@ -119,20 +112,19 @@ namespace Test.Mscc.GenerativeAI
         public async Task Get_Image_Captions_Language(string filename, string language, string expected)
         {
             // Arrange
-            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertexAi.ImageTextModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var base64Image = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(Environment.CurrentDirectory, "payload", filename)));
 
             // Act
             var response = await model.GetCaptions(base64Image, language: language);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Predictions.Should().NotBeNull()
-                .And.HaveCountGreaterThanOrEqualTo(1)
-                .And.HaveCountLessThanOrEqualTo(8);
-            response.Predictions[0].Should().Contain(expected);
+            response.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeEmpty();
+            response.Predictions.Count().ShouldBeLessThanOrEqualTo(8);
+            response.Predictions[0].ShouldContain(expected);
             foreach (var item in response.Predictions)
             {
                 output.WriteLine($"Information: {item}");
@@ -145,19 +137,18 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
             var prompt = "Is this in the mountains?";
             var filename = "cat.jpg";
-            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertexAi.ImageTextModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var base64Image = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(Environment.CurrentDirectory, "payload", filename)));
 
             // Act
             var response = await model.AskQuestion(base64Image, prompt, 2);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Predictions.Should().NotBeNull()
-                .And.HaveCountGreaterThanOrEqualTo(1)
-                .And.HaveCountLessThanOrEqualTo(8);
+            response.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeEmpty();
+            response.Predictions.Count().ShouldBeLessThanOrEqualTo(8);
             foreach (var item in response.Predictions)
             {
                 output.WriteLine($"Answer: {item}");

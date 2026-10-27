@@ -1,24 +1,25 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-#endif
-using Microsoft.Extensions.AI;
 
 namespace Mscc.GenerativeAI.Microsoft
 {
     public sealed class GeminiEmbeddingGenerator : IEmbeddingGenerator<string, Embedding<float>>
     {
         private const string ProviderName = "gemini";
+        private const string BaseUrl = "https://generativelanguage.googleapis.com/";
     
         /// <summary>
         /// Gets the Gemini model that is used to communicate with.
         /// </summary>
         private readonly GenerativeModel _client;
-
-        /// <summary/>
-        public EmbeddingGeneratorMetadata Metadata { get; }
+        /// <summary>Lazily-initialized metadata describing the implementation.</summary>
+        public EmbeddingGeneratorMetadata? _metadata { get; }
+        /// <summary>The default model that should be used when no override is specified.</summary>
+        private readonly string? _model;
 
         /// <summary>
         /// Creates an instance of the <see cref="GeminiEmbeddingGenerator"/> class for the specified Gemini API client.
@@ -29,32 +30,28 @@ namespace Mscc.GenerativeAI.Microsoft
         public GeminiEmbeddingGenerator(GenerativeModel client, int? defaultModelDimensions = null)
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
-            Metadata = new(ProviderName, null, client.Model);
+            _model = client.Model;
         }
 
         /// <summary>
-        /// Creates an instance of the Gemini API client using Google AI.
+        /// Creates an instance of the Gemini API client using specified credentials.
         /// </summary>
-        /// <param name="apiKey">API key provided by Google AI Studio</param>
-        /// <param name="model">Model to use.</param>
-        public GeminiEmbeddingGenerator(string apiKey, string model = Model.Embedding)
-        {
-            var genAi = new GoogleAI(apiKey);
-            _client = genAi.GenerativeModel(model);
-            Metadata = new(ProviderName, null, model);
-        }
-
-        /// <summary>
-        /// Creates an instance of the Gemini API client using Vertex AI.
-        /// </summary>
-        /// <param name="projectId">Identifier of the Google Cloud project.</param>
+        /// <param name="apiKey">Optional. API key for Google AI Studio.</param>
+        /// <param name="projectId">Optional. Identifier of the Google Cloud project for Vertex AI.</param>
         /// <param name="region">Optional. Region to use (default: "us-central1").</param>
-        /// <param name="model">Model to use.</param>
-        public GeminiEmbeddingGenerator(string projectId, string? region = null, string model = Model.Embedding)
+        /// <param name="accessToken">Optional. Access token for authentication.</param>
+        /// <param name="model">Optional. Model to use.</param>
+        /// <param name="logger">Optional. Logger instance used for logging.</param>
+        public GeminiEmbeddingGenerator(string? apiKey = null,
+            string? projectId = null,
+            string? region = null,
+            string? accessToken = null,
+            string? model = null,
+            ILogger? logger = null)
         {
-            var genAi = new VertexAI(projectId: projectId, region: region);
-            _client = genAi.GenerativeModel(model);
-            Metadata = new(ProviderName, null, model);
+            var client = new GeminiClient(apiKey, projectId, region, accessToken);
+            _client = client.GetGenerativeModel(model);
+            _model = model ?? _client.Model;
         }
 
         /// <inheritdoc/>
@@ -73,6 +70,14 @@ namespace Mscc.GenerativeAI.Microsoft
         /// <inheritdoc/>
         public object? GetService(Type serviceType, object? serviceKey)
             => serviceKey is null && serviceType?.IsInstanceOfType(this) is true ? this : null;
+        
+        /// <inheritdoc />
+        object? IEmbeddingGenerator.GetService(Type serviceType, object? serviceKey) =>
+            serviceKey is not null ? null :
+            serviceType == typeof(EmbeddingGeneratorMetadata) ? _metadata ?? new(ProviderName, new(BaseUrl), _model) :
+            serviceType == typeof(GenerativeModel) ? _client :
+            serviceType?.IsInstanceOfType(this) is true ? this :
+            null;
 
         /// <inheritdoc/>
         public void Dispose() { }

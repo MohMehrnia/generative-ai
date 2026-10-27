@@ -1,10 +1,8 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-#endif
 using mea = Microsoft.Extensions.AI;
 
 namespace Mscc.GenerativeAI.Microsoft
@@ -29,6 +27,25 @@ namespace Mscc.GenerativeAI.Microsoft
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
             _metadata = new(ProviderName, null, client.Model);
+        }
+
+        /// <summary>
+        /// Creates an instance of the Gemini API client using specified credentials.
+        /// </summary>
+        /// <param name="apiKey">Optional. API key for Google AI Studio.</param>
+        /// <param name="projectId">Optional. Identifier of the Google Cloud project for Vertex AI.</param>
+        /// <param name="region">Optional. Region to use (default: "us-central1").</param>
+        /// <param name="accessToken">Optional. Access token for authentication.</param>
+        /// <param name="model">Optional. Model to use.</param>
+        public GeminiSpeechToTextClient(string? apiKey = null,
+            string? projectId = null,
+            string? region = null,
+            string? accessToken = null,
+            string? model = null)
+        {
+            var client = new GeminiClient(apiKey, projectId, region, accessToken);
+            _client = client.GetGenerativeModel(model);
+            _metadata = new(ProviderName, null, _client.Model);
         }
 
         /// <inheritdoc/>

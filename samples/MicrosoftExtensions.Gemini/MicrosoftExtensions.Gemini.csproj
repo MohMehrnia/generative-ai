@@ -8,8 +8,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageVersion Include="Mscc.GenerativeAI.Microsoft" />
-        <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" />
+        <PackageReference Include="Microsoft.Extensions.AI" />
+        <PackageReference Include="Mscc.GenerativeAI" />
+        <PackageReference Include="Mscc.GenerativeAI.Microsoft" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageVersion Include="Mscc.GenerativeAI.Microsoft" Version="3.0.0" />
     </ItemGroup>
 
 <!--    <ItemGroup>-->

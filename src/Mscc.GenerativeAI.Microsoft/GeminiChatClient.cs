@@ -1,23 +1,26 @@
-﻿#if NET472_OR_GREATER || NETSTANDARD2_0
+﻿using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
-#endif
 using mea = Microsoft.Extensions.AI;
-using System.Runtime.CompilerServices;
 
 namespace Mscc.GenerativeAI.Microsoft;
 
 public sealed class GeminiChatClient : mea.IChatClient
 {
     private const string ProviderName = "gemini";
+    private const string BaseUrl = "https://generativelanguage.googleapis.com/";
     
     /// <summary>
     /// Gets the Gemini model that is used to communicate with.
     /// </summary>
     private readonly GenerativeModel _client;
-    private readonly mea.ChatClientMetadata _metadata;
+    /// <summary>Lazily-initialized metadata describing the implementation.</summary>
+    private readonly mea.ChatClientMetadata? _metadata;
+    /// <summary>The default model that should be used when no override is specified.</summary>
+    private readonly string? _model;
 
     /// <summary>
     /// Creates a new instance of the <see cref="GeminiChatClient"/> class for the specified Gemini API client.
@@ -27,32 +30,27 @@ public sealed class GeminiChatClient : mea.IChatClient
     public GeminiChatClient(GenerativeModel client)
     {
         _client = client ?? throw new ArgumentNullException(nameof(client));
-        _metadata = new(ProviderName, null, client.Model);
-    }
-    
-    /// <summary>
-    /// Creates an instance of the Gemini API client using Google AI.
-    /// </summary>
-    /// <param name="apiKey">API key provided by Google AI Studio</param>
-    /// <param name="model">Model to use.</param>
-    public GeminiChatClient(string apiKey, string model = Model.Gemini25Pro)
-    {
-        var genAi = new GoogleAI(apiKey);
-        _client = genAi.GenerativeModel(model);
-        _metadata = new(ProviderName, null, model);
     }
 
     /// <summary>
-    /// Creates an instance of the Gemini API client using Vertex AI.
+    /// Creates an instance of the Gemini API client using specified credentials.
     /// </summary>
-    /// <param name="projectId">Identifier of the Google Cloud project.</param>
+    /// <param name="apiKey">Optional. API key for Google AI Studio.</param>
+    /// <param name="projectId">Optional. Identifier of the Google Cloud project for Vertex AI.</param>
     /// <param name="region">Optional. Region to use (default: "us-central1").</param>
-    /// <param name="model">Model to use.</param>
-    public GeminiChatClient(string projectId, string? region = null, string model = Model.Gemini25Pro)
+    /// <param name="accessToken">Optional. Access token for authentication.</param>
+    /// <param name="model">Optional. Model to use.</param>
+    /// <param name="logger">Optional. Logger instance used for logging.</param>
+    public GeminiChatClient(string? apiKey = null,
+        string? projectId = null,
+        string? region = null,
+        string? accessToken = null,
+        string? model = null,
+        ILogger? logger = null)
     {
-        var genAi = new VertexAI(projectId: projectId, region: region);
-        _client = genAi.GenerativeModel(model);
-        _metadata = new(ProviderName, null, model);
+        var client = new GeminiClient(apiKey, projectId, region, accessToken);
+        _client = client.GetGenerativeModel(model);
+        _model = model ?? _client.Model;
     }
     
     /// <inheritdoc/>
@@ -66,7 +64,7 @@ public sealed class GeminiChatClient : mea.IChatClient
         var request = AbstractionMapper.ToGeminiGenerateContentRequest(this, messages, options);
         var requestOptions = AbstractionMapper.ToGeminiGenerateContentRequestOptions(options);
 		var response = await _client.GenerateContent(request, requestOptions, cancellationToken);
-		return AbstractionMapper.ToChatResponse(response) ?? new mea.ChatResponse([]);
+		return AbstractionMapper.ToChatResponse(response, DateTimeOffset.UtcNow) ?? new mea.ChatResponse([]);
     }
 
     /// <inheritdoc/>
@@ -80,17 +78,38 @@ public sealed class GeminiChatClient : mea.IChatClient
         var request = AbstractionMapper.ToGeminiGenerateContentRequest(this, messages, options);
         var requestOptions = AbstractionMapper.ToGeminiGenerateContentRequestOptions(options);
 		await foreach (var response in _client.GenerateContentStream(request, requestOptions, cancellationToken))
-			yield return AbstractionMapper.ToChatResponseUpdate(response) ?? new mea.ChatResponseUpdate();
+			yield return AbstractionMapper.ToChatResponseUpdate(response, DateTimeOffset.UtcNow) ?? new mea.ChatResponseUpdate();
     }
-
+    
     /// <inheritdoc/>
     object? mea.IChatClient.GetService(Type serviceType, object? serviceKey) =>
         serviceKey is not null ? null :
-        serviceType == typeof(mea.ChatClientMetadata) ? _metadata :
+        serviceType == typeof(mea.ChatClientMetadata) ? _metadata ?? new(ProviderName, new(BaseUrl), _model) :
         serviceType == typeof(GenerativeModel) ? _client :
         serviceType?.IsInstanceOfType(this) is true ? this :
         null;
         
     /// <inheritdoc/>
     public void Dispose() { }
+    
+    /// <summary>
+    /// Provides an <see cref="mea.AITool"/> wrapper for a Gemini tool.
+    /// </summary>
+    /// <typeparam name="T">Gemini tool</typeparam>
+    /// <param name="tool">Instance of a Gemini tool</param>
+    internal sealed class GeminiAITool<T>(T tool) : mea.AITool where T : ITool
+    {
+	    public T Tool => tool;
+	    public override string Name => Tool.GetType().Name;
+
+	    /// <inheritdoc />
+	    public override object? GetService(Type serviceType, object? serviceKey = null)
+	    {
+		    if (tool is null) throw new ArgumentNullException(nameof(serviceType));
+
+		    return
+			    serviceKey is null && serviceType.IsInstanceOfType(Tool) ? Tool :
+				    base.GetService(serviceType, serviceKey);
+	    }
+    }
 }

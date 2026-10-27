@@ -1,8 +1,7 @@
-﻿#if NET472_OR_GREATER || NETSTANDARD2_0
+﻿using Mscc.GenerativeAI.Types;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-#endif
 
 namespace Mscc.GenerativeAI
 {
@@ -64,7 +63,6 @@ namespace Mscc.GenerativeAI
                     FinishMessage         = lastCandidateWithMetadata.FinishMessage,
                     SafetyRatings         = lastCandidateWithMetadata.SafetyRatings,
                     CitationMetadata      = lastCandidateWithMetadata.CitationMetadata,
-                    FunctionCall          = lastCandidateWithMetadata.FunctionCall,
                     GroundingMetadata     = lastCandidateWithMetadata.GroundingMetadata,
                     TokenCount            = lastCandidateWithMetadata.TokenCount,
                     GroundingAttributions = lastCandidateWithMetadata.GroundingAttributions,

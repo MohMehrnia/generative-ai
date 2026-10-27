@@ -1,15 +1,9 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-#endif
-#if NET9_0
-using System.Threading.Tasks;
-#endif
-using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using Mscc.GenerativeAI;
+using Mscc.GenerativeAI.Types;
 using Neovolve.Logging.Xunit;
+using Shouldly;
+using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -42,8 +36,8 @@ namespace Test.Mscc.GenerativeAI
             var model = _googleAi.GenerativeModel(model: _model);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be(expected);
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe(expected);
         }
 
         [Fact]
@@ -58,9 +52,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.EmbedContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Embedding.Should().NotBeNull();
-            response.Embedding.Values.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Embedding.ShouldNotBeNull();
+            response.Embedding.Values.ShouldNotBeNull();
+            response.Embedding.Values.Count.ShouldBeGreaterThanOrEqualTo(1);
             response.Embedding.Values.ForEach(x =>
             {
                 _output.WriteLine(x.ToString());
@@ -79,9 +74,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.EmbedContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Embedding.Should().NotBeNull();
-            response.Embedding.Values.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Embedding.ShouldNotBeNull();
+            response.Embedding.Values.ShouldNotBeNull();
+            response.Embedding.Values.Count.ShouldBeGreaterThanOrEqualTo(1);
             response.Embedding.Values.ForEach(x =>
             {
                 _output.WriteLine(x.ToString());
@@ -100,9 +96,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.EmbedContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Embedding.Should().NotBeNull();
-            response.Embedding.Values.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Embedding.ShouldNotBeNull();
+            response.Embedding.Values.ShouldNotBeNull();
+            response.Embedding.Values.Count.ShouldBeGreaterThanOrEqualTo(1);
             response.Embedding.Values.ForEach(x =>
             {
                 _output.WriteLine(x.ToString());
@@ -121,9 +118,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.EmbedContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Embedding.Should().NotBeNull();
-            response.Embedding.Values.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Embedding.ShouldNotBeNull();
+            response.Embedding.Values.ShouldNotBeNull();
+            response.Embedding.Values.Count.ShouldBeGreaterThanOrEqualTo(1);
             response.Embedding.Values.ForEach(x =>
             {
                 _output.WriteLine(x.ToString());
@@ -147,9 +145,10 @@ namespace Test.Mscc.GenerativeAI
                 title: "Embedding of list of strings");
 
             // Assert
-            response.Should().NotBeNull();
-            response.Embedding.Should().NotBeNull();
-            response.Embedding.Values.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
+            response.ShouldNotBeNull();
+            response.Embedding.ShouldNotBeNull();
+            response.Embedding.Values.ShouldNotBeNull();
+            response.Embedding.Values.Count.ShouldBeGreaterThanOrEqualTo(1);
             response.Embedding.Values.ForEach(x =>
             {
                 _output.WriteLine(x.ToString());
@@ -179,7 +178,7 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.Embeddings(request);
             
             // Assert
-            response.Should().NotBeNull();
+            response.ShouldNotBeNull();
         }
     }
 }

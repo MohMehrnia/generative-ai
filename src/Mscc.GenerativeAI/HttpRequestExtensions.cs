@@ -1,9 +1,11 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net.Http;
-#endif
 using System.Net.Http.Headers;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Mscc.GenerativeAI
 {
@@ -117,6 +119,114 @@ namespace Mscc.GenerativeAI
                     request.Headers.Add(header.Key, header.Value);
                 }
             }
+        }
+
+        internal static async Task<StringContent> Clone(this StringContent content)
+        {
+            var original = await content.ReadAsStringAsync();
+            Encoding? encoding = content.Headers.ContentType?.CharSet is { } charSet
+                ? Encoding.GetEncoding(charSet)
+                : null;
+            var mediaType = content.Headers.ContentType?.MediaType;
+            
+            var newContent = new StringContent(original, encoding, mediaType);
+
+            return newContent;
+        }
+
+        internal static async Task<StreamContent> Clone(this StreamContent content, CancellationToken cancellationToken = default)
+        {
+            var ms = new MemoryStream();
+#if NET472_OR_GREATER || NETSTANDARD2_0
+                await content.CopyToAsync(ms).ConfigureAwait(false);
+#else
+                await content.CopyToAsync(ms, cancellationToken).ConfigureAwait(false);
+#endif
+            ms.Position = 0;
+            var newContent = new StreamContent(ms);
+            
+            return newContent;
+        }
+
+        internal static async Task<MultipartContent> Clone(this MultipartContent content)
+        {
+#if NET472_OR_GREATER || NETSTANDARD2_0
+	        var subtype = content.Headers.ContentType?.MediaType?.Replace("multipart/", "") ?? "related";
+#else
+	        var subtype = content.Headers.ContentType?.MediaType?.Replace("multipart/", "", StringComparison.OrdinalIgnoreCase) ?? "related";
+#endif
+            MultipartContent newContent = subtype switch
+            {
+	            "form-data" => new MultipartFormDataContent(),
+	            _ => new MultipartContent(subtype)
+            };
+            // newContent.Headers.ContentType.Parameters.Clear();
+            // var boundary = content.Headers.ContentType.Parameters.First(p => p.Name == "boundary").Value.Trim('"');
+            // newContent.Headers.ContentType.Parameters.Add(new NameValueHeaderValue("boundary", boundary));
+
+            foreach (var part in content)
+            {
+	            // IMPORTANT: Force the original stream to be buffered. 
+	            // This allows us to read it now, and allows the 'original' object 
+	            // to be read again later if needed.
+	            // await part.LoadIntoBufferAsync();
+
+	            // Create a completely new content object based on the bytes
+	            // var bytes = await part.ReadAsByteArrayAsync();
+	            // var clonedPart = new ByteArrayContent(bytes);
+	            
+	            var clonedPart = part switch
+                {
+                    StringContent stringContent => await stringContent.Clone(),
+                    StreamContent streamContent => await streamContent.Clone(),
+                    MultipartContent multipartContent => await multipartContent.Clone(),
+                    _ => part
+                };
+
+                foreach (var header in part.Headers)
+                {
+	                // if (header.Key.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)
+	                //     || header.Key.Equals("Content-Length", StringComparison.OrdinalIgnoreCase)
+	                //     || header.Key.Equals("Content-Disposition", StringComparison.OrdinalIgnoreCase))
+	                // {
+		               //  continue;
+	                // }
+                    clonedPart.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                }
+		        // part.CopyHeadersPropertiesOptions(clonedPart);
+                
+                newContent.Add(clonedPart);
+            }
+            return newContent;
+        }
+
+        internal static void CopyHeadersPropertiesOptions(this HttpRequestMessage source, HttpRequestMessage target)
+        {
+#if NET472_OR_GREATER || NETSTANDARD2_0
+            foreach (var prop in source.Properties)
+            {
+                target.Properties[prop.Key] = prop.Value;
+            }
+#else
+            target.VersionPolicy = source.VersionPolicy;
+            foreach (var option in source.Options)
+            {
+                target.Options.Set(new HttpRequestOptionsKey<object?>(option.Key), option.Value);
+            }
+#endif
+
+            foreach (var header in source.Headers)
+            {
+                target.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            }
+        }
+
+        internal static void CopyHeadersPropertiesOptions(this HttpContent source, HttpContent target)
+        {
+	        foreach (var header in source.Headers)
+	        {
+		        target.Headers.TryAddWithoutValidation(header.Key, header.Value);
+	        }
         }
     }
 }

@@ -1,18 +1,7 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
-#endif
-#if NET9_0
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
-#endif
 using Mscc.GenerativeAI;
+using Mscc.GenerativeAI.Types;
+using System;
+using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -21,7 +10,7 @@ namespace Test.Mscc.GenerativeAI
     [Collection(nameof(ConfigurationFixture))]
     public class FunStuffThatShould(ITestOutputHelper output, ConfigurationFixture fixture)
     {
-        private readonly string _model = Model.Gemini20FlashThinkingExperimental;
+        private readonly string _model = Model.Gemini3Pro;
 
         [Theory]
         [InlineData("Tell me a random programming joke")]

@@ -1,16 +1,9 @@
-﻿#if NET472_OR_GREATER || NETSTANDARD2_0
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-#endif
-#if NET9_0
+﻿using Mscc.GenerativeAI;
+using Mscc.GenerativeAI.Types;
+using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-#endif
-using FluentAssertions;
-using Mscc.GenerativeAI;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -27,47 +20,46 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
 
             // Act
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
 
             // Assert
-            vertex.Should().NotBeNull();
+            vertex.ShouldNotBeNull();
         }
 
         [Fact]
         public void Initialize_Default_Model()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
 
             // Act
             var model = vertex.GenerativeModel();
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be(Model.Gemini20FlashLite001.SanitizeModelName());
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe(Model.Gemini20FlashLite001.SanitizeModelName());
         }
 
         [Fact]
         public void Initialize_Model()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
 
             // Act
             var model = vertex.GenerativeModel(model: _model);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be(_model.SanitizeModelName());
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe(_model.SanitizeModelName());
         }
 
         [Fact]
         public async Task List_Models()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
 
             // Act & Assert
             await Assert.ThrowsAsync<NotSupportedException>(() => model.ListModels());
@@ -80,9 +72,8 @@ namespace Test.Mscc.GenerativeAI
         public async Task Get_Model_Information(string modelName)
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
 
             // Act & Assert
             await Assert.ThrowsAsync<NotSupportedException>(() => model.GetModel(model: modelName));
@@ -93,17 +84,17 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var prompt = "Write a story about a magic backpack.";
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             output.WriteLine(response?.Text);
         }
 
@@ -111,9 +102,8 @@ namespace Test.Mscc.GenerativeAI
         public async Task Generate_Content_MultiplePrompt()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var parts = new List<IPart>
             {
                 new TextData { Text = "What is x multiplied by 2?" },
@@ -124,9 +114,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(parts);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().Contain("84");
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldContain("84");
             output.WriteLine($"Result: {response?.Text}");
         }
 
@@ -135,9 +126,8 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var prompt = "Write a story about a magic backpack.";
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             request.Contents.Add(new Content
             {
@@ -149,9 +139,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             output.WriteLine(response?.Text);
         }
 
@@ -160,9 +151,8 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var prompt = "How are you doing today?";
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
 
             // Act
             var responseStream = model.GenerateContentStream(prompt);
@@ -170,9 +160,10 @@ namespace Test.Mscc.GenerativeAI
             // Assert
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 output.WriteLine(response?.Text);
                 output.WriteLine($"PromptTokenCount: {response?.UsageMetadata?.PromptTokenCount}");
                 output.WriteLine($"CandidatesTokenCount: {response?.UsageMetadata?.CandidatesTokenCount}");
@@ -185,9 +176,8 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var prompt = "How are you doing today?";
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             request.Contents.Add(new Content
             {
@@ -201,9 +191,10 @@ namespace Test.Mscc.GenerativeAI
             // Assert
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 output.WriteLine(response?.Text);
                 output.WriteLine($"PromptTokenCount: {response?.UsageMetadata?.PromptTokenCount}");
                 output.WriteLine($"CandidatesTokenCount: {response?.UsageMetadata?.CandidatesTokenCount}");
@@ -226,18 +217,18 @@ namespace Test.Mscc.GenerativeAI
             };
             var generationConfig = new GenerationConfig() 
                 { MaxOutputTokens = 256 };
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model, generationConfig, safetySettings);
-            model.AccessToken = fixture.AccessToken;
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Candidates[0].FinishReason.Should().Be(FinishReason.Safety);
-            response.Text.Should().BeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Candidates[0].FinishReason.ShouldBe(FinishReason.Safety);
+            response.Text.ShouldBeNull();
             // output.WriteLine(response?.Text);
         }
 
@@ -266,18 +257,18 @@ Answer:";
                 new() { Category = HarmCategory.HarmCategorySexuallyExplicit, Threshold = HarmBlockThreshold.BlockLowAndAbove },
                 new() { Category = HarmCategory.HarmCategoryDangerousContent, Threshold = HarmBlockThreshold.BlockLowAndAbove }
             };
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model, systemInstruction: systemInstruction);
-            model.AccessToken = fixture.AccessToken;
             var request = new GenerateContentRequest(prompt, generationConfig, safetySettings);
 
             // Act
             var response = await model.GenerateContent(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeNull();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeNull();
             output.WriteLine($"{prompt} {response?.Text}");
             output.WriteLine($"Usage metadata: {response.UsageMetadata.TotalTokenCount}");
             output.WriteLine($"Finish reason: {response.Candidates[0].FinishReason}");
@@ -292,9 +283,8 @@ Answer:";
         public async Task Count_Tokens(string prompt, int expected)
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             request.Contents.Add(new Content
             {
@@ -306,8 +296,8 @@ Answer:";
             var response = await model.CountTokens(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.TotalTokens.Should().Be(expected);
+            response.ShouldNotBeNull();
+            response.TotalTokens.ShouldBe(expected);
             output.WriteLine($"Tokens: {response?.TotalTokens}");
         }
 
@@ -319,9 +309,8 @@ Answer:";
         public async Task Count_Tokens_Request(string prompt, int expected)
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var request = new GenerateContentRequest { Contents = new List<Content>() };
             request.Contents.Add(new Content
             {
@@ -333,8 +322,8 @@ Answer:";
             var response = await model.CountTokens(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.TotalTokens.Should().Be(expected);
+            response.ShouldNotBeNull();
+            response.TotalTokens.ShouldBe(expected);
             output.WriteLine($"Tokens: {response?.TotalTokens}");
         }
 
@@ -342,9 +331,8 @@ Answer:";
         public Task Start_Chat_Streaming()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var chat = model.StartChat();
             var chatInput1 = "How can I learn more about C#?";
 
@@ -352,7 +340,7 @@ Answer:";
             //var response = await chat.SendMessageStream(chatInput1);
 
             //// Assert
-            //response.Should().NotBeNull();
+            //response.ShouldNotBeNull();
             return Task.CompletedTask;
         }
 
@@ -360,9 +348,8 @@ Answer:";
         public Task Function_Calling_Chat()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var chat = model.StartChat(tools: new Tools());
             var chatInput1 = "What is the weather in Boston?";
 
@@ -373,9 +360,10 @@ Answer:";
             //var response2 = await result2.Response;
 
             //// Assert
-            //response1.Should().NotBeNull();
-            //response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            //response.Text.Should().NotBeEmpty();
+            //response1.ShouldNotBeNull();
+            //response.Candidates.ShouldNotBeNull();
+            //response.Candidates.Count.ShouldBe(1);
+            //response.Text.ShouldNotBeEmpty();
             return Task.CompletedTask;
         }
 
@@ -383,9 +371,8 @@ Answer:";
         public Task Function_Calling_ContentStream()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var request = new GenerateContentRequest
             {
                 Contents = new List<Content>(),
@@ -411,10 +398,11 @@ Answer:";
             var response = model.GenerateContentStream(request);
 
             // Assert
-            response.Should().NotBeNull();
+            response.ShouldNotBeNull();
             return Task.CompletedTask;
-            //response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            //response.Text.Should().NotBeEmpty();
+            //response.Candidates.ShouldNotBeNull();
+            //response.Candidates.Count.ShouldBe(1);
+            //response.Text.ShouldNotBeEmpty();
         }
 
         [Fact]
@@ -426,7 +414,7 @@ Answer:";
             var vertex = new VertexAI(apiKey: fixture.ApiKeyVertex);
 
             // Assert
-            vertex.Should().NotBeNull();
+            vertex.ShouldNotBeNull();
         }
 
         [Fact]
@@ -439,8 +427,8 @@ Answer:";
             var model = vertex.GenerativeModel();
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be(Model.Gemini20FlashLite001.SanitizeModelName());
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe(Model.Gemini20FlashLite001.SanitizeModelName());
         }
 
         [Fact]
@@ -453,8 +441,8 @@ Answer:";
             var model = vertex.GenerativeModel(model: _model);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be(_model.SanitizeModelName());
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe(_model.SanitizeModelName());
         }
 
         [Fact]
@@ -469,9 +457,10 @@ Answer:";
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            response.Text.Should().NotBeEmpty();
+            response.ShouldNotBeNull();
+            response.Candidates.ShouldNotBeNull();
+            response.Candidates.Count.ShouldBe(1);
+            response.Text.ShouldNotBeEmpty();
             output.WriteLine(response?.Text);
         }
 
@@ -487,12 +476,13 @@ Answer:";
             var responseStream = model.GenerateContentStream(prompt);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 output.WriteLine(response?.Text);
                 output.WriteLine($"PromptTokenCount: {response?.UsageMetadata?.PromptTokenCount}");
                 output.WriteLine($"CandidatesTokenCount: {response?.UsageMetadata?.CandidatesTokenCount}");
@@ -521,8 +511,8 @@ Answer:";
             var response = await model.CountTokens(request);
 
             // Assert
-            response.Should().NotBeNull();
-            response.TotalTokens.Should().Be(expected);
+            response.ShouldNotBeNull();
+            response.TotalTokens.ShouldBe(expected);
             output.WriteLine($"Tokens: {response?.TotalTokens}");
         }
     }

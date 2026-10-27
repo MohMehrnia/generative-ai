@@ -1,11 +1,10 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
+using Microsoft.Extensions.Logging;
+using Mscc.GenerativeAI.Types;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-#endif
-using Microsoft.Extensions.Logging;
 
 namespace Mscc.GenerativeAI
 {
@@ -31,14 +30,16 @@ namespace Mscc.GenerativeAI
         /// </summary>
         /// <param name="projectId">Identifier of the Google Cloud project</param>
         /// <param name="region">Region to use</param>
+        /// <param name="accessToken">Access token for the Google Cloud project.</param>
         /// <param name="model">Model to use</param>
         /// <param name="httpClientFactory">Optional. The <see cref="IHttpClientFactory"/> to use for creating HttpClient instances.</param>
         /// <param name="logger">Optional. Logger instance used for logging</param>
         public SupervisedTuningJobModel(string? projectId = null, 
             string? region = null,
+	        string? accessToken = null,
             string? model = null, 
             IHttpClientFactory? httpClientFactory = null, 
-            ILogger? logger = null) : base(projectId, region, model, httpClientFactory, logger) { }
+            ILogger? logger = null) : base(projectId, region, model, accessToken, httpClientFactory, logger) { }
 
         /// <summary>
         /// 
@@ -53,10 +54,6 @@ namespace Mscc.GenerativeAI
             CancellationToken cancellationToken = default)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
-            if (!(request.BaseModel.Equals($"{GenerativeAI.Model.Gemini20Flash001}", StringComparison.OrdinalIgnoreCase)))
-            {
-                throw new NotSupportedException();
-            }
 
             var url = $"{BaseUrlVertexAi}/tuningJobs";
             return await PostAsync<CreateTuningJobRequest, TuningJob>(request, url, string.Empty, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);

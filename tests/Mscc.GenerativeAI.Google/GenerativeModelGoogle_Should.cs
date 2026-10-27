@@ -1,15 +1,8 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
-using System;
-using System.Collections.Generic;
-using System.Linq;
-#endif
-#if NET9_0
-using System;
-using System.Threading.Tasks;
-#endif
-using FluentAssertions;
 using Mscc.GenerativeAI;
 using Mscc.GenerativeAI.Google;
+using Mscc.GenerativeAI.Types;
+using Shouldly;
+using System;
 using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
@@ -22,25 +15,25 @@ namespace Test.Mscc.GenerativeAI.Google
         private readonly string _model = Model.Gemini25Pro;
 
         [Fact]
-        public void Initiate()
+        public async Task Initiate()
         {
             // Arrange
             // Act
-            var vertex = new GenerativeModelGoogle();
+            var vertex = await GenerativeModelGoogle.CreateAsync();
 
             // Assert
-            vertex.Should().NotBeNull();
+            vertex.ShouldNotBeNull();
         }
 
         [Fact]
-        public void Initiate_Static_OAuth()
+        public async Task Initiate_Static_OAuth()
         {
             // Arrange
             // Act
-            GenerativeModelGoogle vertex = GenerativeModelGoogle.CreateInstance();
+            GenerativeModelGoogle vertex = await GenerativeModelGoogle.CreateAsync();
 
             // Assert
-            vertex.Should().NotBeNull();
+            vertex.ShouldNotBeNull();
         }
 
         [Fact]
@@ -53,22 +46,20 @@ namespace Test.Mscc.GenerativeAI.Google
             var vertex = GenerativeModelGoogle.CreateInstance(fixture.ServiceAccount, passphrase:fixture.Passphrase);
             
             // Assert
-            vertex.Should().NotBeNull();
+            vertex.ShouldNotBeNull();
         }
 
         [Fact]
-        public void Initiate_With_OAuth()
+        public async Task Initiate_With_OAuth()
         {
             // Arrange
             // Act
-            var vertex = new GenerativeModelGoogle()
-            {
-                ProjectId = fixture.ProjectId, 
-                Region = fixture.Region
-            };
+            var vertex = await GenerativeModelGoogle.CreateAsync();
+            vertex.ProjectId = fixture.ProjectId;
+            vertex.Region = fixture.Region;
 
             // Assert
-            vertex.Should().NotBeNull();
+            vertex.ShouldNotBeNull();
         }
 
         [Fact]
@@ -80,57 +71,51 @@ namespace Test.Mscc.GenerativeAI.Google
                 .WithRegion(fixture.Region);
         
             // Assert
-            vertex.Should().NotBeNull();
+            vertex.ShouldNotBeNull();
         }
 
         [Fact]
-        public void Initiate_Default_Model()
+        public async Task Initiate_Default_Model()
         {
             // Arrange
-            var vertex = new GenerativeModelGoogle()
-            {
-                ProjectId = fixture.ProjectId, 
-                Region = fixture.Region
-            };
+            var vertex = await GenerativeModelGoogle.CreateAsync();
+            vertex.ProjectId = fixture.ProjectId;
+            vertex.Region = fixture.Region;
             
             // Act
-            var model = vertex.CreateModel();
+            var model = await vertex.CreateModelAsync();
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be(Model.Gemini25Pro.SanitizeModelName());
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe(Model.Gemini25Pro.SanitizeModelName());
         }
 
         [Theory]
         [InlineData(Model.Gemini25Pro)]
         [InlineData(Model.Gemini20Pro)]
-        public void Initiate_Model(string expected)
+        public async Task Initiate_Model(string expected)
         {
             // Arrange
-            var vertex = new GenerativeModelGoogle()
-            {
-                ProjectId = fixture.ProjectId, 
-                Region = fixture.Region
-            };
+            var vertex = await GenerativeModelGoogle.CreateAsync();
+            vertex.ProjectId = fixture.ProjectId;
+            vertex.Region = fixture.Region;
             
             // Act
-            var model = vertex.CreateModel(expected);
+            var model = await vertex.CreateModelAsync(expected);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be(expected.SanitizeModelName());
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe(expected.SanitizeModelName());
         }
 
         [Fact]
         public async Task List_Models()
         {
             // Arrange
-            var vertex = new GenerativeModelGoogle()
-            {
-                ProjectId = fixture.ProjectId, 
-                Region = fixture.Region
-            };
-            var model = vertex.CreateModel(model: _model);
+            var vertex = await GenerativeModelGoogle.CreateAsync();
+            vertex.ProjectId = fixture.ProjectId;
+            vertex.Region = fixture.Region;
+            var model = await vertex.CreateModelAsync(model: _model);
 
             // Act & Assert
             await Assert.ThrowsAsync<NotSupportedException>(() => model.ListModels());
@@ -143,7 +128,7 @@ namespace Test.Mscc.GenerativeAI.Google
             var vertex = GenerativeModelGoogle.CreateInstance(fixture.ServiceAccount, passphrase:fixture.Passphrase)
                 .WithProjectId(fixture.ProjectId)
                 .WithRegion(fixture.Region);
-            var model = vertex.CreateModel(model: _model);
+            var model = await vertex.CreateModelAsync(model: _model);
 
             // Act & Assert
             await Assert.ThrowsAsync<NotSupportedException>(() => model.ListModels());

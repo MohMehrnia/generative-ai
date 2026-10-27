@@ -1,6 +1,19 @@
 {
+  "model": {
+    "maxSessionTurns": -1
+  },
   "telemetry": {
     "enabled": false,
     "target": "gcp"
+  },
+  "debug": false,
+  "experimental": {
+    "gemmaModelRouter": {
+      "enabled": true,
+      "classifier": {
+        "host": "http://localhost:9379",
+        "model": "gemma3-1b-gpu-custom"
+      }
+    }
   }
 }

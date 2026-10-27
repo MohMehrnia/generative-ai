@@ -1,11 +1,7 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
-using System.Threading.Tasks;
-#endif
-#if NET9_0
-using System.Threading.Tasks;
-#endif
-using FluentAssertions;
 using Mscc.GenerativeAI;
+using Mscc.GenerativeAI.Types;
+using Shouldly;
+using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -31,25 +27,25 @@ namespace Test.Mscc.GenerativeAI
             var model = genAi.GenerativeModel(model: _model);
 
             // Assert
-            genAi.Should().NotBeNull();
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{expected}");
+            genAi.ShouldNotBeNull();
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{expected}");
         }
 
         [Fact]
         public void Initialize_Interface_VertexAI()
         {
             // Arrange
-            IGenerativeAI genAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            IGenerativeAI genAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var expected = _model.SanitizeModelName();
             
             // Act
             var model = genAi.GenerativeModel(model: _model);
             
             // Assert
-            genAi.Should().NotBeNull();
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{expected}");
+            genAi.ShouldNotBeNull();
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{expected}");
         }
 
         [Fact]
@@ -64,8 +60,8 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.GenerateContent(prompt);
             
             // Assert
-            genAi.Should().NotBeNull();
-            model.Should().NotBeNull();
+            genAi.ShouldNotBeNull();
+            model.ShouldNotBeNull();
             output.WriteLine($"{response.Text}");
         }
 
@@ -81,11 +77,11 @@ namespace Test.Mscc.GenerativeAI
             var getModel = await model.GetModel();
 
             // Assert
-            genAi.Should().NotBeNull();
-            model.Should().NotBeNull();
-            getModel.Should().NotBeNull();
-            getModel.Name.Should().NotBeNull();
-            getModel.Name!.SanitizeModelName().Should().Be(expected);
+            genAi.ShouldNotBeNull();
+            model.ShouldNotBeNull();
+            getModel.ShouldNotBeNull();
+            getModel.Name.ShouldNotBeNull();
+            getModel.Name!.SanitizeModelName().ShouldBe(expected);
         }
     }
 }

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+		<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
 		<LangVersion>latest</LangVersion>
 		<NoWarn>$(NoWarn);CS0618;NU1701</NoWarn>
 		<IsPackable>false</IsPackable>
@@ -31,7 +31,7 @@
 
 	<ItemGroup>
         <PackageReference Include="coverlet.collector" />
-		<PackageReference Include="FluentAssertions" />
+		<PackageReference Include="Shouldly" />
 		<PackageReference Include="Microsoft.Extensions.AI" />
         <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
         <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
@@ -49,8 +49,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Mscc.GenerativeAI.Microsoft\Mscc.GenerativeAI.Microsoft.csproj" />
-		<ProjectReference Include="..\..\src\Mscc.GenerativeAI\Mscc.GenerativeAI.csproj" />
-		<ProjectReference Include="..\Mscc.GenerativeAI\Test.Mscc.GenerativeAI.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

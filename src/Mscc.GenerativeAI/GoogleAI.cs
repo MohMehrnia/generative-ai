@@ -1,13 +1,11 @@
-﻿#if NET472_OR_GREATER || NETSTANDARD2_0
+﻿using Microsoft.Extensions.Logging;
+using Mscc.GenerativeAI.Types;
 using System;
 using System.Collections.Generic;
-using System.Net.Http;
 using System.IO;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-#endif
-using Microsoft.Extensions.Logging;
-using System.Net;
 
 namespace Mscc.GenerativeAI
 {
@@ -28,6 +26,10 @@ namespace Mscc.GenerativeAI
         private FilesModel? _filesModel;
         private MediaModel? _mediaModel;
         private GeneratedFilesModel? _generatedFilesModel;
+        private FileSearchStoresModel? _fileSearchStoresModel;
+        private OperationsModel? _operationsModel;
+        private ImageGenerationModel? _imageGenerationModel;
+        private BatchesModel? _batchesModel;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GoogleAI"/> class with access to Google AI Gemini API.
@@ -83,7 +85,7 @@ namespace Mscc.GenerativeAI
         /// <summary>
         /// Create a generative model on Google AI to use.
         /// </summary>
-        /// <param name="model">Model to use (default: "gemini-1.5-pro")</param>
+        /// <param name="model">Model to use (default: "gemini-2.5-pro")</param>
         /// <param name="generationConfig">Optional. Configuration options for model generation and outputs.</param>
         /// <param name="safetySettings">Optional. A list of unique SafetySetting instances for blocking unsafe content.</param>
         /// <param name="tools">Optional. A list of Tools the model may use to generate the next response.</param>
@@ -179,13 +181,12 @@ namespace Mscc.GenerativeAI
         public BatchesModel Batches(ILogger? logger = null)
         {
             Guard();
-
-            var batches = new BatchesModel(_httpClientFactory, logger: logger)
+            _batchesModel = new BatchesModel(_httpClientFactory, logger: logger)
             {
                 ApiKey = _apiKey, 
                 AccessToken = _apiKey is null ? _accessToken : null
             };
-            return batches;
+            return _batchesModel;
         }
 
         /// <summary>
@@ -198,15 +199,41 @@ namespace Mscc.GenerativeAI
             ILogger? logger = null)
         {
             Guard();
-
-            var imageGenerationModel = new ImageGenerationModel(apiKey: _apiKey,
+            _imageGenerationModel ??= new ImageGenerationModel(apiKey: _apiKey,
                 model: model,
                 httpClientFactory: _httpClientFactory,
                 logger: logger ?? Logger)
             {
                 AccessToken = _apiKey is null ? _accessToken : null
             };
-            return imageGenerationModel;
+            return _imageGenerationModel;
+        }
+
+        /// <summary>
+        /// Returns an instance of <see cref="FileSearchStoresModel"/>.
+        /// </summary>
+        /// <returns></returns>
+        public FileSearchStoresModel FileSearchStoresModel()
+        {
+            Guard();
+            _fileSearchStoresModel ??= new FileSearchStoresModel(_httpClientFactory, Logger)
+            {
+                ApiKey = _apiKey
+            };
+            return _fileSearchStoresModel;
+        }
+
+        /// <summary>
+        /// Returns an instance of <see cref="OperationsModel"/>.
+        /// </summary>
+        public OperationsModel OperationsModel()
+        {
+            Guard();
+            _operationsModel ??= new OperationsModel(_httpClientFactory, Logger)
+            {
+                ApiKey = _apiKey, 
+            };
+            return _operationsModel;
         }
 
         /// <summary>
@@ -231,7 +258,7 @@ namespace Mscc.GenerativeAI
         {
             Guard();
 
-            _mediaModel ??= new(_httpClientFactory)
+            _mediaModel ??= new(_httpClientFactory, logger: Logger)
             {
                 ApiKey = _apiKey, 
                 AccessToken = _apiKey is null ? _accessToken : null
@@ -262,7 +289,7 @@ namespace Mscc.GenerativeAI
         {
             Guard();
 
-            _mediaModel ??= new(_httpClientFactory)
+            _mediaModel ??= new(_httpClientFactory, logger: Logger)
             {
                 ApiKey = _apiKey, 
                 AccessToken = _apiKey is null ? _accessToken : null
@@ -289,7 +316,7 @@ namespace Mscc.GenerativeAI
         {
             Guard();
 
-            _mediaModel ??= new(_httpClientFactory)
+            _mediaModel ??= new(_httpClientFactory, logger: Logger)
             {
                 ApiKey = _apiKey, 
                 AccessToken = _apiKey is null ? _accessToken : null
@@ -314,7 +341,7 @@ namespace Mscc.GenerativeAI
         {
             Guard();
 
-            _filesModel ??= new(_httpClientFactory)
+            _filesModel ??= new(_httpClientFactory, logger: Logger)
             {
                 ApiKey = _apiKey, 
                 AccessToken = _apiKey is null ? _accessToken : null
@@ -338,7 +365,7 @@ namespace Mscc.GenerativeAI
         {
             Guard();
 
-            _filesModel ??= new(_httpClientFactory)
+            _filesModel ??= new(_httpClientFactory, logger: Logger)
             {
                 ApiKey = _apiKey, 
                 AccessToken = _apiKey is null ? _accessToken : null
@@ -362,12 +389,37 @@ namespace Mscc.GenerativeAI
         {
             Guard();
 
-            _filesModel ??= new(_httpClientFactory)
+            _filesModel ??= new(_httpClientFactory, logger: Logger)
             {
                 ApiKey = _apiKey, 
                 AccessToken = _apiKey is null ? _accessToken : null
             };
             return await _filesModel?.DeleteFile(file, requestOptions, cancellationToken)!;
+        }
+        
+        /// <summary>
+        /// Registers a Google Cloud Storage files with FileService.
+        /// The user is expected to provide Google Cloud Storage URIs and will receive a File resource
+        /// for each URI in return. Note that the files are not copied, just registered with File API.
+        /// If one file fails to register, the whole request fails.
+        /// </summary>
+        /// <param name="gcsUris">List of Google Cloud Storage URIs to register.</param>
+        /// <param name="requestOptions">Options for the request.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns></returns>
+        public async Task<RegisterFilesResponse> RegisterFiles(List<string> gcsUris,
+	        RequestOptions? requestOptions = null,
+	        CancellationToken cancellationToken = default)
+        {
+	        Guard();
+
+	        _filesModel ??= new(_httpClientFactory, logger: Logger)
+	        {
+		        ApiKey = _apiKey, 
+		        AccessToken = _apiKey is null ? _accessToken : null
+	        };
+	        var request = new RegisterFilesRequest { Uris = gcsUris };
+	        return await _filesModel?.RegisterFiles(request, requestOptions, cancellationToken);
         }
 
         /// <summary>
@@ -387,7 +439,7 @@ namespace Mscc.GenerativeAI
         {
             Guard();
 
-            _generatedFilesModel ??= new(_httpClientFactory)
+            _generatedFilesModel ??= new(_httpClientFactory, logger: Logger)
             {
                 ApiKey = _apiKey, 
                 AccessToken = _apiKey is null ? _accessToken : null

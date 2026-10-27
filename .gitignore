@@ -411,6 +411,7 @@ nCrunchTemp_*
 
 # Own exclusions
 .env
+.antigravitycli
 **/http-client.env.json
 **/appsettings.user.json
 **/appsettings.Development.json
@@ -418,6 +419,7 @@ nCrunchTemp_*
 *.p12
 *.DotSettings
 **/.venv/
+**/.stable/
 **/token.json
 
 # Auto-generated documentation

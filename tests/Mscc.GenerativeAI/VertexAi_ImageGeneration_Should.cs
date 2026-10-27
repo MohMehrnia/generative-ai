@@ -1,22 +1,13 @@
-﻿#if NET472_OR_GREATER || NETSTANDARD2_0
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
-#endif
-#if NET9_0
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Threading.Tasks;
-#endif
-using FluentAssertions;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Mscc.GenerativeAI;
+using Mscc.GenerativeAI.Types;
 using Neovolve.Logging.Xunit;
+using Shouldly;
+using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -46,10 +37,10 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
 
             // Act
-            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region);
+            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, accessToken: _fixture.AccessToken);
 
             // Assert
-            vertexAi.Should().NotBeNull();
+            vertexAi.ShouldNotBeNull();
         }
 
         [Fact]
@@ -57,42 +48,42 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var expected = Environment.GetEnvironmentVariable("GOOGLE_AI_MODEL") ?? Model.ImageGeneration;
-            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region);
+            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, accessToken: _fixture.AccessToken);
 
             // Act
             var model = vertexAi.ImageGenerationModel();
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{expected.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{expected.SanitizeModelName()}");
         }
 
         [Fact]
         public void Initialize_Default_Model()
         {
             // Arrange
-            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region);
+            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, accessToken: _fixture.AccessToken);
 
             // Act
             var model = vertexAi.ImageGenerationModel();
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{Model.ImageGeneration.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{Model.ImageGeneration.SanitizeModelName()}");
         }
 
         [Fact]
         public void Initialize_Model()
         {
             // Arrange
-            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region);
+            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, accessToken: _fixture.AccessToken);
 
             // Act
             var model = vertexAi.ImageGenerationModel(model: _model);
 
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{Model.Imagen3.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{Model.Imagen3.SanitizeModelName()}");
         }
 
         [Theory]
@@ -100,18 +91,17 @@ namespace Test.Mscc.GenerativeAI
         public async Task Generate_Content(string prompt, string aspectRatio)
         {
             // Arrange
-            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region);
+            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, accessToken: _fixture.AccessToken);
             var model = vertexAi.ImageGenerationModel(model: _model);
-            model.AccessToken = _fixture.AccessToken;
 
             // Act
             var response = await model.GenerateContent(prompt);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Predictions.Should().NotBeNull()
-                .And.HaveCountGreaterThanOrEqualTo(1)
-                .And.HaveCountLessThanOrEqualTo(8);
+            response.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeNull();
+            response.Predictions.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Predictions.Count.ShouldBeLessThanOrEqualTo(8);
             foreach (var image in response.Predictions)
             {
                 var fileName = Path.Combine(Environment.CurrentDirectory, "payload",
@@ -127,18 +117,17 @@ namespace Test.Mscc.GenerativeAI
         public async Task Generate_Images(string prompt, ImageAspectRatio? aspectRatio)
         {
             // Arrange
-            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region);
+            var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, accessToken: _fixture.AccessToken);
             var model = vertexAi.ImageGenerationModel(model: _model);
-            model.AccessToken = _fixture.AccessToken;
 
             // Act
             var response = await model.GenerateImages(prompt, aspectRatio: aspectRatio);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Predictions.Should().NotBeNull()
-                .And.HaveCountGreaterThanOrEqualTo(1)
-                .And.HaveCountLessThanOrEqualTo(8);
+            response.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeNull();
+            response.Predictions.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Predictions.Count.ShouldBeLessThanOrEqualTo(8);
             foreach (var image in response.Predictions)
             {
                 var fileName = Path.Combine(Environment.CurrentDirectory, "payload",
@@ -155,9 +144,8 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var modelName = Model.Imagen3Capability;
-            // var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, logger: Logger);
+            // var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, accessToken: _fixture.AccessToken, logger: Logger);
             var model = _vertexAi.GenerativeModel(model: modelName);
-            model.AccessToken = _fixture.AccessToken;
             var imageToEdit = new SubjectReferenceImage()
             {
                 ReferenceId = 1,
@@ -178,10 +166,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.EditImage(modelName, prompt, [imageToEdit]);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Predictions.Should().NotBeNull()
-                .And.HaveCountGreaterThanOrEqualTo(1)
-                .And.HaveCountLessThanOrEqualTo(8);
+            response.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeNull();
+            response.Predictions.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Predictions.Count.ShouldBeLessThanOrEqualTo(8);
             foreach (var image in response.Predictions)
             {
                 var fileName = Path.Combine(Environment.CurrentDirectory, "payload",
@@ -198,9 +186,8 @@ namespace Test.Mscc.GenerativeAI
         public async Task Upscale_Image(string filename, UpscaleFactor upscaleFactor)
         {
             // Arrange
-            //var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, logger: Logger);
+            // var vertexAi = new VertexAI(projectId: _fixture.ProjectId, region: _fixture.Region, accessToken: _fixture.AccessToken, logger: Logger);
             var model = _vertexAi.GenerativeModel(model: _model);
-            model.AccessToken = _fixture.AccessToken;
             var imageToScale = new Image()
             {
                 BytesBase64Encoded = Convert.ToBase64String(
@@ -211,10 +198,10 @@ namespace Test.Mscc.GenerativeAI
             var response = await model.UpscaleImage(_model, imageToScale, upscaleFactor);
 
             // Assert
-            response.Should().NotBeNull();
-            response.Predictions.Should().NotBeNull()
-                .And.HaveCountGreaterThanOrEqualTo(1)
-                .And.HaveCountLessThanOrEqualTo(8);
+            response.ShouldNotBeNull();
+            response.Predictions.ShouldNotBeNull();
+            response.Predictions.Count.ShouldBeGreaterThanOrEqualTo(1);
+            response.Predictions.Count.ShouldBeLessThanOrEqualTo(8);
             foreach (var image in response.Predictions)
             {
                 var fileName = Path.Combine(Environment.CurrentDirectory, "payload",

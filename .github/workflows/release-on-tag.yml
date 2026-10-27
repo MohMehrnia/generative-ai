@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check-out latest sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-tags: 'true'
           fetch-depth: 0 # Fetch all history
@@ -40,6 +40,6 @@ jobs:
             ## What's changed
             
             ---- 
-            **Full Changelog**: https://github.com/mscraftsman/generative-ai/compare/${{ steps.previous_tag.outputs.previous_tag }}...${{ github.ref_name }}
+            **Full Changelog**: https://github.com/${{ github.repository }}/compare/${{ steps.previous_tag.outputs.previous_tag }}...${{ github.ref_name }}
           draft: false
           prerelease: false

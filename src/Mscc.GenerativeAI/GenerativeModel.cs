@@ -1,21 +1,23 @@
-﻿#if NET472_OR_GREATER || NETSTANDARD2_0
+﻿using Microsoft.Extensions.Logging;
+using Mscc.GenerativeAI.Types;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
-#endif
-using Microsoft.Extensions.Logging;
-using System.Globalization;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Mscc.GenerativeAI
 {
+    /// <summary>
+    /// Represents a generative model that can be used to generate content, count tokens, and perform other generative AI tasks.
+    /// </summary>
     public class GenerativeModel : BaseModel
     {
         private const string UrlGoogleAi = "{BaseUrlGoogleAi}/{model}:{method}";
@@ -30,12 +32,30 @@ namespace Mscc.GenerativeAI
         private readonly Tools defaultGoogleSearch = [new Tool { GoogleSearch = new() }];
         private readonly Tools defaultCodeExecution = [new Tool { CodeExecution = new() }];
 
+        /// <summary>
+        /// Optional. A list of unique SafetySetting instances for blocking unsafe content.
+        /// </summary>
         private List<SafetySetting>? _safetySettings;
+        /// <summary>
+        /// Optional. Configuration options for model generation and outputs.
+        /// </summary>
         private GenerationConfig? _generationConfig;
+        /// <summary>
+        /// Optional. A list of Tools the model may use to generate the next response.
+        /// </summary>
         private Tools? _tools;
+        /// <summary>
+        /// Optional. Configuration of tools used by the model.
+        /// </summary>
         private ToolConfig? _toolConfig;
+        /// <summary>
+        /// Optional. Instructions for the model to steer it toward better performance.
+        /// </summary>
         private Content? _systemInstruction;
 
+        /// <summary>
+        /// Gets the appropriate API URL based on the configuration (Google AI vs. Vertex AI, custom endpoint, etc.).
+        /// </summary>
         private string Url
         {
             get
@@ -64,6 +84,9 @@ namespace Mscc.GenerativeAI
             }
         }
 
+        /// <summary>
+        /// Gets or sets the API version. For Vertex AI, this is fixed to v1.
+        /// </summary>
         /// <inheritdoc />
         internal override string Version
         {
@@ -85,115 +108,118 @@ namespace Mscc.GenerativeAI
             }
         }
 
+        /// <summary>
+        /// Determines the API method name based on the model and configuration.
+        /// </summary>
         private string Method
         {
             get
             {
-                var model = _model.SanitizeModelName().Split(new[] { '/' })[1];
+                var model = _model.SanitizeModelName().Split(['/'], 2, StringSplitOptions.RemoveEmptyEntries)[1];
 #if NET472_OR_GREATER || NETSTANDARD2_0
                 switch (model)
                 {
-                    case GenerativeAI.Model.BisonChat:
-                        return GenerativeAI.Method.GenerateMessage;
-                    case GenerativeAI.Model.BisonText:
-                        return GenerativeAI.Method.GenerateText;
-                    case GenerativeAI.Model.GeckoEmbedding:
-                        return GenerativeAI.Method.EmbedText;
-                    case GenerativeAI.Model.Embedding:
-                        return GenerativeAI.Method.EmbedContent;
-                    case GenerativeAI.Model.GeminiEmbedding:
-                        return GenerativeAI.Method.EmbedContent;
-                    case GenerativeAI.Model.TextEmbedding:
-                        return GenerativeAI.Method.EmbedContent;
-                    case GenerativeAI.Model.Imagen3:
-                        return GenerativeAI.Method.Predict;
-                    case GenerativeAI.Model.Imagen3Fast:
-                        return GenerativeAI.Method.Predict;
-                    case GenerativeAI.Model.Veo2:
-                        return GenerativeAI.Method.PredictLongRunning;
-                    case GenerativeAI.Model.AttributedQuestionAnswering:
-                        return GenerativeAI.Method.GenerateAnswer;
-                    case GenerativeAI.Model.Gemini20Flash:
+                    case GenerativeAI.Types.Model.BisonChat:
+                        return GenerativeAI.Types.Method.GenerateMessage;
+                    case GenerativeAI.Types.Model.BisonText:
+                        return GenerativeAI.Types.Method.GenerateText;
+                    case GenerativeAI.Types.Model.Embedding:
+                        return GenerativeAI.Types.Method.EmbedContent;
+                    case GenerativeAI.Types.Model.GeminiEmbedding:
+                        return GenerativeAI.Types.Method.EmbedContent;
+                    case GenerativeAI.Types.Model.GeminiEmbedding2:
+                        return GenerativeAI.Types.Method.EmbedContent;
+                    case GenerativeAI.Types.Model.Imagen3:
+                        return GenerativeAI.Types.Method.Predict;
+                    case GenerativeAI.Types.Model.Imagen3Fast:
+                        return GenerativeAI.Types.Method.Predict;
+                    case GenerativeAI.Types.Model.Veo3:
+                        return GenerativeAI.Types.Method.PredictLongRunning;
+                    case GenerativeAI.Types.Model.AttributedQuestionAnswering:
+                        return GenerativeAI.Types.Method.GenerateAnswer;
+                    case GenerativeAI.Types.Model.Gemini20Flash:
                         return UseRealtime
-                            ? GenerativeAI.Method.BidirectionalGenerateContent
-                            : GenerativeAI.Method.GenerateContent;
+                            ? GenerativeAI.Types.Method.BidirectionalGenerateContent
+                            : GenerativeAI.Types.Method.GenerateContent;
                 }
                 if (_useVertexAi)
                 {
                     if (!string.IsNullOrEmpty(_endpointId))
-                        return GenerativeAI.Method.GenerateContent;
+                        return GenerativeAI.Types.Method.GenerateContent;
                     if (_useVertexAiExpress)
-                        return GenerativeAI.Method.GenerateContent;
+                        return GenerativeAI.Types.Method.GenerateContent;
                     
-                    return GenerativeAI.Method.StreamGenerateContent;
+                    return GenerativeAI.Types.Method.StreamGenerateContent;
                 }
 
-                return GenerativeAI.Method.GenerateContent;
+                return GenerativeAI.Types.Method.GenerateContent;
 #else
                 return model switch
                 {
-                    GenerativeAI.Model.BisonChat => GenerativeAI.Method.GenerateMessage,
-                    GenerativeAI.Model.BisonText => GenerativeAI.Method.GenerateText,
-                    GenerativeAI.Model.GeckoEmbedding => GenerativeAI.Method.EmbedText,
-                    GenerativeAI.Model.Embedding => GenerativeAI.Method.EmbedContent,
-                    GenerativeAI.Model.GeminiEmbedding => GenerativeAI.Method.EmbedContent,
-                    GenerativeAI.Model.TextEmbedding => GenerativeAI.Method.EmbedContent,
-                    GenerativeAI.Model.Imagen3 => GenerativeAI.Method.Predict,
-                    GenerativeAI.Model.Imagen3Fast => GenerativeAI.Method.Predict,
-                    GenerativeAI.Model.Veo2 => GenerativeAI.Method.PredictLongRunning,
-                    GenerativeAI.Model.AttributedQuestionAnswering => GenerativeAI.Method.GenerateAnswer,
-                    GenerativeAI.Model.Gemini20Flash => UseRealtime
-                        ? GenerativeAI.Method.BidirectionalGenerateContent
-                        : GenerativeAI.Method.GenerateContent,
+                    GenerativeAI.Types.Model.BisonChat => GenerativeAI.Types.Method.GenerateMessage,
+                    GenerativeAI.Types.Model.BisonText => GenerativeAI.Types.Method.GenerateText,
+                    GenerativeAI.Types.Model.Embedding => GenerativeAI.Types.Method.EmbedContent,
+                    GenerativeAI.Types.Model.GeminiEmbedding => GenerativeAI.Types.Method.EmbedContent,
+                    GenerativeAI.Types.Model.GeminiEmbedding2 => GenerativeAI.Types.Method.EmbedContent,
+                    GenerativeAI.Types.Model.Imagen3 => GenerativeAI.Types.Method.Predict,
+                    GenerativeAI.Types.Model.Imagen3Fast => GenerativeAI.Types.Method.Predict,
+                    GenerativeAI.Types.Model.Veo3 => GenerativeAI.Types.Method.PredictLongRunning,
+                    GenerativeAI.Types.Model.AttributedQuestionAnswering => GenerativeAI.Types.Method.GenerateAnswer,
+                    GenerativeAI.Types.Model.Gemini20Flash => UseRealtime
+                        ? GenerativeAI.Types.Method.BidirectionalGenerateContent
+                        : GenerativeAI.Types.Method.GenerateContent,
                     _ => _useVertexAi
                         ? (!string.IsNullOrEmpty(_endpointId)
-                            ? GenerativeAI.Method.GenerateContent
+                            ? GenerativeAI.Types.Method.GenerateContent
                             : (_useVertexAiExpress)
-                                ? GenerativeAI.Method.GenerateContent
-                                : GenerativeAI.Method.StreamGenerateContent)
-                        : GenerativeAI.Method.GenerateContent
+                                ? GenerativeAI.Types.Method.GenerateContent
+                                : GenerativeAI.Types.Method.StreamGenerateContent)
+                        : GenerativeAI.Types.Method.GenerateContent
                 };
 #endif
             }
         }
 
-        internal bool IsVertexAI => _useVertexAi;
-
         /// <summary>
-        /// You can enable Server Sent Events (SSE) for gemini-1.0-pro
+        /// Gets a value indicating whether the model is configured to use Vertex AI.
         /// </summary>
-        /// <remarks>
-        /// See <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">Server-sent Events</a>
-        /// </remarks>
-        public bool UseServerSentEventsFormat { get; set; } = false;
+        internal override bool IsVertexAI => _useVertexAi;
 
-        /// <summary>
-        /// Activate JSON Mode (default = no)
-        /// </summary>
-        public bool UseJsonMode { get; set; } = false;
+		/// <summary>
+		/// You can enable Server Sent Events (SSE) for gemini-1.0-pro
+		/// </summary>
+		/// <remarks>
+		/// See <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">Server-sent Events</a>
+		/// </remarks>
+		public bool UseServerSentEventsFormat { get; set; }
 
-        /// <summary>
-        /// Activate Grounding with Google Search (default = no)
-        /// </summary>
-        public bool UseGrounding { get; set; } = false;
+		/// <summary>
+		/// Gets or sets a value indicating whether to activate JSON Mode, which instructs the model to generate a JSON object.
+		/// </summary>
+		public bool UseJsonMode { get; set; }
 
-        /// <summary>
-        /// Activate Google Search (default = no)
-        /// </summary>
-        public bool UseGoogleSearch { get; set; } = false;
+		/// <summary>
+		/// Gets or sets a value indicating whether to activate grounding with Google Search, which connects the model to real-time information.
+		/// </summary>
+		public bool UseGrounding { get; set; }
 
-        /// <summary>
-        /// Activate automatic code execution (default = no)
-        /// </summary>
-        public bool UseCodeExecution { get; set; } = false;
+		/// <summary>
+		/// Gets or sets a value indicating whether to activate the Google Search tool, allowing the model to query Google Search.
+		/// </summary>
+		public bool UseGoogleSearch { get; set; }
 
-        /// <summary>
-        /// Enable realtime stream using Multimodal Live API
-        /// </summary>
-        public bool UseRealtime { get; set; } = false;
+		/// <summary>
+		/// Gets or sets a value indicating whether to activate automatic code execution, allowing the model to run code.
+		/// </summary>
+		public bool UseCodeExecution { get; set; }
 
-        /// <inheritdoc/>
-        protected override void ThrowIfUnsupportedRequest<T>(T request)
+		/// <summary>
+		/// Gets or sets a value indicating whether to enable a realtime stream using the Multimodal Live API.
+		/// </summary>
+		public bool UseRealtime { get; set; }
+
+		/// <inheritdoc/>
+		protected override void ThrowIfUnsupportedRequest<T>(T request)
         {
             if (request is CopyModelRequest && !_useVertexAi)
                 throw new NotSupportedException("Copying a model is not supported with Google AI");
@@ -205,11 +231,12 @@ namespace Mscc.GenerativeAI
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GenerativeModel"/> class.
+        /// The default constructor attempts to read `.env` file and environment variables to set default values.
         /// </summary>
         public GenerativeModel() : this(httpClientFactory: null, logger: null) { }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GenerativeModel"/> class.
+        /// Initializes a new instance of the <see cref="GenerativeModel"/> class with specified HTTP client factory and logger.
         /// The default constructor attempts to read <c>.env</c> file and environment variables.
         /// Sets default values, if available.
         /// </summary>
@@ -222,7 +249,7 @@ namespace Mscc.GenerativeAI
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GenerativeModel"/> class with access to Google AI Gemini API.
+        /// Initializes a new instance of the <see cref="GenerativeModel"/> class for use with Google AI, with optional express Vertex AI configuration.
         /// </summary>
         /// <param name="apiKey">API key provided by Google AI Studio</param>
         /// <param name="model">Model to use</param>
@@ -261,11 +288,12 @@ namespace Mscc.GenerativeAI
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GenerativeModel"/> class with access to Vertex AI Gemini API.
+        /// Initializes a new instance of the <see cref="GenerativeModel"/> class for use with Vertex AI.
         /// </summary>
         /// <param name="projectId">Identifier of the Google Cloud project</param>
         /// <param name="region">Region to use</param>
         /// <param name="model">Model to use</param>
+        /// <param name="accessToken">Access token for the Google Cloud project.</param>
         /// <param name="endpoint">Optional. Endpoint ID of the tuned model to use.</param>
         /// <param name="generationConfig">Optional. Configuration options for model generation and outputs.</param>
         /// <param name="safetySettings">Optional. A list of unique SafetySetting instances for blocking unsafe content.</param>
@@ -274,15 +302,18 @@ namespace Mscc.GenerativeAI
         /// <param name="toolConfig">Optional. Configuration of tools.</param>
         /// <param name="httpClientFactory">Optional. The IHttpClientFactory to use for creating HttpClient instances.</param>
         /// <param name="logger">Optional. Logger instance used for logging</param>
-        internal GenerativeModel(string? projectId = null, string? region = null,
-            string? model = null, string? endpoint = null,
+        internal GenerativeModel(string? projectId = null, 
+	        string? region = null,
+            string? model = null, 
+	        string? accessToken = null,
+	        string? endpoint = null,
             GenerationConfig? generationConfig = null,
             List<SafetySetting>? safetySettings = null,
             Tools? tools = null,
             Content? systemInstruction = null,
             ToolConfig? toolConfig = null,
             IHttpClientFactory? httpClientFactory = null, 
-            ILogger? logger = null) : base(projectId, region, model, httpClientFactory, logger)
+            ILogger? logger = null) : base(projectId, region, model, accessToken, httpClientFactory, logger)
         {
             Logger.LogGenerativeModelInvoking();
 
@@ -296,7 +327,7 @@ namespace Mscc.GenerativeAI
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GenerativeModel"/> class given cached content.
+        /// Initializes a new instance of the <see cref="GenerativeModel"/> class from a <see cref="CachedContent"/> object.
         /// </summary>
         /// <param name="cachedContent">Content that has been preprocessed.</param>
         /// <param name="generationConfig">Optional. Configuration options for model generation and outputs.</param>
@@ -321,7 +352,7 @@ namespace Mscc.GenerativeAI
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GenerativeModel"/> class given cached content.
+        /// Initializes a new instance of the <see cref="GenerativeModel"/> class from a <see cref="TuningJob"/> object.
         /// </summary>
         /// <param name="tuningJob">Tuning Job to use with the model.</param>
         /// <param name="generationConfig">Optional. Configuration options for model generation and outputs.</param>
@@ -344,20 +375,20 @@ namespace Mscc.GenerativeAI
         }
 
         /// <summary>
-        /// Internal constructor for testing purposes, allows injecting a custom HttpMessageHandler.
+        /// Initializes a new instance of the <see cref="GenerativeModel"/> class for testing purposes, allowing injection of a custom <see cref="HttpMessageHandler"/>.
         /// </summary>
         internal GenerativeModel(HttpMessageHandler handler, ILogger? logger = null) : base(handler, logger)
         {
             _apiVersion = ApiVersion.V1Beta;
             Logger.LogGenerativeModelInvoking();
             // Default model for tests, can be overridden by test setup
-            Model = GenerativeAI.Model.Gemini25Pro;
+            Model = GenerativeAI.Types.Model.Gemini25Pro;
         }
 
         #region Undecided location of methods.Maybe IGenerativeAI might be better...
 
         /// <summary>
-        /// Get a list of available tuned models and description.
+        /// Gets a list of available tuned models and their descriptions.
         /// </summary>
         /// <returns>List of available tuned models.</returns>
         /// <param name="pageSize">The maximum number of Models to return (per page).</param>
@@ -397,7 +428,7 @@ namespace Mscc.GenerativeAI
             using var httpRequest = new HttpRequestMessage(HttpMethod.Get, url);
             var response = await SendAsync(httpRequest, requestOptions, cancellationToken);
             await response.EnsureSuccessAsync(cancellationToken);
-            var models = await Deserialize<ListTunedModelResponse>(response);
+            var models = await Deserialize<ListTunedModelsResponse>(response);
             return models?.TunedModels!;
         }
 
@@ -457,7 +488,7 @@ namespace Mscc.GenerativeAI
 
             model ??= _model;
             model = model.SanitizeModelName();
-            if (!string.IsNullOrEmpty(_apiKey) && model.StartsWith("tunedModel", StringComparison.InvariantCultureIgnoreCase))
+            if (!string.IsNullOrEmpty(_apiKey) && model.StartsWith("tunedModel", StringComparison.OrdinalIgnoreCase))
             {
                 throw new NotSupportedException("Accessing tuned models via API key is not provided. Setup OAuth for your project.");
             }
@@ -489,7 +520,7 @@ namespace Mscc.GenerativeAI
             var url = "{BaseUrlVertexAi}/models:{method}";
             return await PostAsync<CopyModelRequest, CopyModelResponse>(request,
                 url,
-                GenerativeAI.Method.Copy,
+                GenerativeAI.Types.Method.Copy,
                 requestOptions,
                 HttpCompletionOption.ResponseContentRead,
                 cancellationToken);
@@ -507,17 +538,12 @@ namespace Mscc.GenerativeAI
             RequestOptions? requestOptions = null,
             CancellationToken cancellationToken = default)
         {
-            if (!(_model.Equals($"{GenerativeAI.Model.BisonText001.SanitizeModelName()}", StringComparison.OrdinalIgnoreCase)))
-            {
-                throw new NotSupportedException();
-            }
-
             if (!string.IsNullOrEmpty(_apiKey))
             {
                 throw new NotSupportedException("Accessing tuned models via API key is not provided. Setup OAuth for your project.");
             }
 
-            var method = GenerativeAI.Method.TunedModels;
+            var method = GenerativeAI.Types.Method.TunedModels;
             // var method = "createTunedModel";
             // if (_model is (string)Model.BisonText001)
             //     method = "createTunedTextModel";
@@ -547,7 +573,7 @@ namespace Mscc.GenerativeAI
             this.GuardSupported();
 
             model = model.SanitizeModelName();
-            if (!string.IsNullOrEmpty(_apiKey) && model.StartsWith("tunedModel", StringComparison.InvariantCultureIgnoreCase))
+            if (!string.IsNullOrEmpty(_apiKey) && model.StartsWith("tunedModel", StringComparison.OrdinalIgnoreCase))
             {
                 throw new NotSupportedException("Accessing tuned models via API key is not provided. Setup OAuth for your project.");
             }
@@ -585,7 +611,7 @@ namespace Mscc.GenerativeAI
             this.GuardSupported();
 
             model = model.SanitizeModelName();
-            if (!string.IsNullOrEmpty(_apiKey) && model.StartsWith("tunedModel", StringComparison.InvariantCultureIgnoreCase))
+            if (!string.IsNullOrEmpty(_apiKey) && model.StartsWith("tunedModel", StringComparison.OrdinalIgnoreCase))
             {
                 throw new NotSupportedException("Accessing tuned models via API key is not provided. Setup OAuth for your project.");
             }
@@ -633,12 +659,12 @@ namespace Mscc.GenerativeAI
             this.GuardSupported();
 
             model = model.SanitizeModelName();
-            if (!string.IsNullOrEmpty(_apiKey) && model.StartsWith("tunedModel", StringComparison.InvariantCultureIgnoreCase))
+            if (!string.IsNullOrEmpty(_apiKey) && model.StartsWith("tunedModel", StringComparison.OrdinalIgnoreCase))
             {
                 throw new NotSupportedException("Accessing tuned models via API key is not provided. Setup OAuth for your project.");
             }
 
-            var method = GenerativeAI.Method.TransferOwnership;
+            var method = GenerativeAI.Types.Method.TransferOwnership;
             var url = ParseUrl(Url, method);
             var json = Serialize(new { EmailAddress = emailAddress });   // TransferOwnershipRequest
             var payload = new StringContent(json, Encoding.UTF8, Constants.MediaType);
@@ -1282,7 +1308,11 @@ namespace Mscc.GenerativeAI
                         continue;
 
                     var item = JsonSerializer.Deserialize<GenerateContentResponse>(
+#if NET7_0_OR_GREATER
+                        data.AsSpan("data:".Length).Trim(), ReadOptions);
+#else
                         data.Substring("data:".Length).Trim(), ReadOptions);
+#endif
                     if (cancellationToken.IsCancellationRequested)
                         yield break;
                     yield return item;
@@ -1311,8 +1341,8 @@ namespace Mscc.GenerativeAI
             if (request == null) throw new ArgumentNullException(nameof(request));
             ThrowIfUnsupportedRequest(request);
 
-            var url = ParseUrl(Url, GenerativeAI.Method.AsyncBatchEmbedContent);
-            return await PostAsync<AsyncBatchEmbedContentRequest, Operation>(request, url, GenerativeAI.Method.AsyncBatchEmbedContent, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
+            var url = ParseUrl(Url, GenerativeAI.Types.Method.AsyncBatchEmbedContent);
+            return await PostAsync<AsyncBatchEmbedContentRequest, Operation>(request, url, GenerativeAI.Types.Method.AsyncBatchEmbedContent, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
         }
 
         /// <summary>
@@ -1330,15 +1360,15 @@ namespace Mscc.GenerativeAI
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="request"/> is <see langword="null"/>.</exception>
         /// <exception cref="HttpRequestException">Thrown when the request fails to execute.</exception>
         /// <exception cref="NotSupportedException">Thrown when the functionality is not supported by the model or combination of features.</exception>
-        public async Task<Operation> BatchGenerateContent(BatchGenerateContentRequest request,
+        public async Task<Operation<GenerateContentBatchOutput>> BatchGenerateContent(BatchGenerateContentRequest request,
             RequestOptions? requestOptions = null,
             CancellationToken cancellationToken = default)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
             ThrowIfUnsupportedRequest(request);
 
-            var url = ParseUrl(Url, GenerativeAI.Method.BatchGenerateContent);
-            return await PostAsync<BatchGenerateContentRequest, Operation>(request, url, GenerativeAI.Method.BatchGenerateContent, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
+            var url = ParseUrl(Url, GenerativeAI.Types.Method.BatchGenerateContent);
+            return await PostAsync<BatchGenerateContentRequest, Operation<GenerateContentBatchOutput>>(request, url, GenerativeAI.Types.Method.BatchGenerateContent, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
         }
 
         // ToDo: Implement methode
@@ -1352,11 +1382,6 @@ namespace Mscc.GenerativeAI
         /// <exception cref="NotImplementedException"></exception>
         public async Task<GenerateContentResponse> BidiGenerateContent()
         {
-            if (!_model.Equals($"{GenerativeAI.Model.Gemini20FlashExperimental.SanitizeModelName()}", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new NotSupportedException();
-            }
-
             throw new NotImplementedException();
         }
 
@@ -1466,7 +1491,7 @@ namespace Mscc.GenerativeAI
             if (request == null) throw new ArgumentNullException(nameof(request));
             if (!IsVertexAI) throw new NotSupportedException($"This method is only supported in the Vertex AI client.");
 
-            return await PostAsync<EditImageRequest, EditImageResponse>(request, Url, GenerativeAI.Method.Predict, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
+            return await PostAsync<EditImageRequest, EditImageResponse>(request, Url, GenerativeAI.Types.Method.Predict, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
         }
 
         /// <summary>
@@ -1519,7 +1544,7 @@ namespace Mscc.GenerativeAI
             if (request == null) throw new ArgumentNullException(nameof(request));
             if (!IsVertexAI) throw new NotSupportedException($"This method is only supported in the Vertex AI client.");
             
-            return await PostAsync<UpscaleImageRequest, UpscaleImageResponse>(request, Url, GenerativeAI.Method.Predict, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
+            return await PostAsync<UpscaleImageRequest, UpscaleImageResponse>(request, Url, GenerativeAI.Types.Method.Predict, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
         }
 
         /// <summary>
@@ -1655,16 +1680,11 @@ namespace Mscc.GenerativeAI
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Response from the model for a grounded answer.</returns>
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="request"/> is <see langword="null"/>.</exception>
-        /// <exception cref="NotSupportedException"></exception>
         public async Task<GenerateAnswerResponse> GenerateAnswer(GenerateAnswerRequest? request,
             RequestOptions? requestOptions = null,
             CancellationToken cancellationToken = default)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
-            if (!_model.Equals($"{GenerativeAI.Model.AttributedQuestionAnswering.SanitizeModelName()}", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new NotSupportedException();
-            }
 
             var url = ParseUrl(Url, Method);
             return await PostAsync<GenerateAnswerRequest, GenerateAnswerResponse>(request, url, Method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
@@ -1672,7 +1692,7 @@ namespace Mscc.GenerativeAI
 
         /// <remarks/>
         public async Task<GenerateAnswerResponse> GenerateAnswer(string? prompt,
-            AnswerStyle? answerStyle = null,
+	        AnswerStyle? answerStyle = null,
             List<SafetySetting>? safetySettings = null,
             RequestOptions? requestOptions = null,
             CancellationToken cancellationToken = default)
@@ -1714,13 +1734,6 @@ namespace Mscc.GenerativeAI
             request.TaskType ??= taskType;
             request.Title ??= title;
 
-            string[] allowedModels =
-            [
-                GenerativeAI.Model.Embedding.SanitizeModelName(),
-                GenerativeAI.Model.GeminiEmbedding.SanitizeModelName(),
-                GenerativeAI.Model.TextEmbedding.SanitizeModelName()
-            ];
-            if (!allowedModels.Contains(request.Model.SanitizeModelName())) throw new NotSupportedException();
             if (!string.IsNullOrEmpty(request.Title) && request.TaskType != TaskType.RetrievalDocument) throw new NotSupportedException("If a title is specified, the task must be a retrieval document type task.");
             
             var url = ParseUrl(Url, Method);
@@ -1747,17 +1760,12 @@ namespace Mscc.GenerativeAI
             CancellationToken cancellationToken = default)
         {
             if (requests == null) throw new ArgumentNullException(nameof(requests));
-            string[] allowedModels =
-            [
-                GenerativeAI.Model.Embedding.SanitizeModelName(),
-                GenerativeAI.Model.TextEmbedding.SanitizeModelName()
-            ];
-            if (!allowedModels.Contains(_model.SanitizeModelName())) throw new NotSupportedException();
             if (!string.IsNullOrEmpty(title) && taskType != TaskType.RetrievalDocument) throw new NotSupportedException("If a title is specified, the task must be a retrieval document type task.");
 
-            var method = GenerativeAI.Method.BatchEmbedContents;
+            var method = GenerativeAI.Types.Method.BatchEmbedContents;
+            var request = new BatchEmbedContentsRequest { Requests = requests };
             var url = ParseUrl(Url, method);
-            return await PostAsync<List<EmbedContentRequest>, EmbedContentResponse>(requests, url, method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
+            return await PostAsync<BatchEmbedContentsRequest, EmbedContentResponse>(request, url, method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
         }
 
         /// <summary>
@@ -1874,7 +1882,39 @@ namespace Mscc.GenerativeAI
         }
 
         /// <summary>
-        /// Runs a model's tokenizer on input `Content` and returns the token count.
+        /// Counts the number of tokens for the given content.
+        /// </summary>
+        /// <param name="model">The name of the GenAI model to use for token counting.</param>
+        /// <param name="contents">A <see cref="List{Content}"/> to compute tokens for.</param>
+        /// <param name="config">A <see cref="CountTokensConfig"/> instance that specifies the optional configurations.</param>
+        /// <param name="requestOptions">Options for the request.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>A <see cref="Task{CountTokensResponse}"/> that represents the asynchronous operation. The task result contains a <see
+        /// cref="CountTokensResponse"/> instance with token information.</returns>
+        public async Task<CountTokensResponse> CountTokens(string model,
+            List<Content> contents,
+            CountTokensConfig? config = null,
+            RequestOptions? requestOptions = null,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new CountTokensRequest()
+                {
+                    Model = model ?? _model, 
+                    Contents = contents, 
+                    Config = config
+                };
+            if (config?.HttpOptions != null)
+            {
+                requestOptions ??= new RequestOptions(config?.HttpOptions);
+            }
+
+            var method = GenerativeAI.Types.Method.CountTokens;
+            var url = ParseUrl(Url, method);
+            return await PostAsync<CountTokensRequest, CountTokensResponse>(request, Url, method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
+        }
+
+        /// <summary>
+        /// Counts the number of tokens for the given content.
         /// </summary>
         /// <remarks>
         /// Refer to the [tokens guide](https://ai.google.dev/gemini-api/docs/tokens) to learn more about tokens.
@@ -1882,7 +1922,8 @@ namespace Mscc.GenerativeAI
         /// <param name="request"></param>
         /// <param name="requestOptions">Options for the request.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>Number of tokens.</returns>
+        /// <returns>A <see cref="Task{CountTokensResponse}"/> that represents the asynchronous operation. The task result contains a <see
+        /// cref="CountTokensResponse"/> instance with token information.</returns>
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="request"/> is <see langword="null"/>.</exception>
         public async Task<CountTokensResponse> CountTokens(GenerateContentRequest request,
             RequestOptions? requestOptions = null,
@@ -1890,16 +1931,29 @@ namespace Mscc.GenerativeAI
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
 
-            var method = GenerativeAI.Method.CountTokens;
+            var method = GenerativeAI.Types.Method.CountTokens;
             var url = ParseUrl(Url, method);
-            var json = Serialize(request);
-            var payload = new StringContent(json, Encoding.UTF8, Constants.MediaType);
 
-            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, url);
-            httpRequest.Content = payload;
-            var response = await SendAsync(httpRequest, requestOptions, cancellationToken);
-            await response.EnsureSuccessAsync(cancellationToken);
-            return await Deserialize<CountTokensResponse>(response);
+            CountTokensRequest countTokensRequest;
+            if (_useVertexAi)
+            {
+	            countTokensRequest = new CountTokensRequest()
+	            {
+		            Instances = request.Contents is null ? null : [..request.Contents],
+		            GenerationConfig = request.GenerationConfig,
+		            Tools = request.Tools,
+		            SystemInstruction = request.SystemInstruction
+	            };
+            }
+            else
+            {
+	            countTokensRequest = new CountTokensRequest()
+	            {
+		            GenerateContentRequest = request
+	            };
+            }
+            return await PostAsync<CountTokensRequest, CountTokensResponse>(countTokensRequest, url, method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
+
         }
 
         /// <remarks/>
@@ -1909,16 +1963,16 @@ namespace Mscc.GenerativeAI
         {
             if (prompt == null) throw new ArgumentNullException(nameof(prompt));
 
-            var model = _model.SanitizeModelName().Split('/').Last();
+            var model = _model.SanitizeModelName().Split(['/'], 2, StringSplitOptions.RemoveEmptyEntries).Last();
             switch (model)
             {
-                case GenerativeAI.Model.BisonChat:
+                case GenerativeAI.Types.Model.BisonChat:
                     var chatRequest = new GenerateMessageRequest(prompt);
                     return await CountTokens(chatRequest, requestOptions, cancellationToken);
-                case GenerativeAI.Model.BisonText:
+                case GenerativeAI.Types.Model.BisonText:
                     var textRequest = new GenerateTextRequest(prompt);
                     return await CountTokens(textRequest, requestOptions, cancellationToken);
-                case GenerativeAI.Model.GeckoEmbedding:
+                case GenerativeAI.Types.Model.Embedding:
                     var embeddingRequest = new GenerateTextRequest(prompt);
                     return await CountTokens(embeddingRequest, requestOptions, cancellationToken);
                 default:
@@ -1938,7 +1992,10 @@ namespace Mscc.GenerativeAI
             return await CountTokens(request, requestOptions, cancellationToken: cancellationToken);
         }
 
-        public async Task<CountTokensResponse> CountTokens(FileResource file,
+        /// <summary>
+        /// Counts the number of tokens for the given file resource.
+        /// </summary>
+        public async Task<CountTokensResponse> CountTokens(FileResource? file,
             RequestOptions? requestOptions = null,
             CancellationToken cancellationToken = default)
         {
@@ -1948,13 +2005,60 @@ namespace Mscc.GenerativeAI
             return await CountTokens(request, requestOptions, cancellationToken: cancellationToken);
         }
 
+        /// <summary>
+        /// Computes the number of tokens for the given content.
+        /// </summary>
+        /// <param name="model">The name of the GenAI model to use for token computation.</param>
+        /// <param name="contents">A <see cref="List{Content}"/> to compute tokens for.</param>
+        /// <param name="config">A <see cref="ComputeTokensConfig"/> instance that specifies the optional configurations.</param>
+        /// <param name="requestOptions">Options for the request.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>A <see cref="Task{ComputeTokensResponse}"/> that represents the asynchronous operation. The task result contains a <see
+        /// cref="ComputeTokensResponse"/> instance with token information.</returns>
+        /// <exception cref="NotSupportedException">Thrown when called with a non-Vertex AI client.</exception>
+        public async Task<ComputeTokensResponse> ComputeTokens(string model,
+            List<Content> contents,
+            ComputeTokensConfig? config = null,
+            RequestOptions? requestOptions = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (!_useVertexAi) throw new NotSupportedException("This method is only supported in the Vertex AI client.");
+            
+            var request = new ComputeTokensRequest()
+            {
+                Model = model ?? _model, 
+                Contents = contents, 
+                Config = config
+            };
+            if (config?.HttpOptions != null)
+            {
+                requestOptions ??= new RequestOptions(config?.HttpOptions);
+            }
+
+            var method = GenerativeAI.Types.Method.ComputeTokens;
+            var url = ParseUrl(Url, method);
+            return await PostAsync<ComputeTokensRequest, ComputeTokensResponse>(request, Url, method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
+        }
+
+        /// <summary>
+        /// Computes the number of tokens for the given content.
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="requestOptions">Options for the request.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>A <see cref="Task{ComputeTokensResponse}"/> that represents the asynchronous operation. The task result contains a <see
+        /// cref="ComputeTokensResponse"/> instance with token information.</returns>
+        /// <exception cref="NotSupportedException">Thrown when called with a non-Vertex AI client.</exception>
+        /// <exception cref="ArgumentNullException">Thrown when request is null.</exception>
         public async Task<ComputeTokensResponse> ComputeTokens(ComputeTokensRequest request,
             RequestOptions? requestOptions = null,
             CancellationToken cancellationToken = default)
         {
+            if (!_useVertexAi) throw new NotSupportedException("This method is only supported in the Vertex AI client.");
+            
             if (request == null) throw new ArgumentNullException(nameof(request));
 
-            var method = GenerativeAI.Method.CountTokens;
+            var method = GenerativeAI.Types.Method.ComputeTokens;
             var url = ParseUrl(Url, method);
             var json = Serialize(request);
             var payload = new StringContent(json, Encoding.UTF8, Constants.MediaType);
@@ -2011,7 +2115,7 @@ namespace Mscc.GenerativeAI
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
 
-            var method = GenerativeAI.Method.Predict;
+            var method = GenerativeAI.Types.Method.Predict;
             var url = ParseUrl(Url, method);
             return await PostAsync<PredictRequest, PredictResponse>(request, url, method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
         }
@@ -2031,7 +2135,7 @@ namespace Mscc.GenerativeAI
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
 
-            var method = GenerativeAI.Method.PredictLongRunning;
+            var method = GenerativeAI.Types.Method.PredictLongRunning;
             var url = ParseUrl(Url, method);
             return await PostAsync<PredictLongRunningRequest, Operation>(request, url, method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
         }
@@ -2046,16 +2150,11 @@ namespace Mscc.GenerativeAI
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns></returns>
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="request"/> is <see langword="null"/>.</exception>
-        /// <exception cref="NotSupportedException"></exception>
         public async Task<GenerateTextResponse> GenerateText(GenerateTextRequest? request,
             RequestOptions? requestOptions = null,
             CancellationToken cancellationToken = default)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
-            if (!_model.Equals($"{GenerativeAI.Model.BisonText.SanitizeModelName()}", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new NotSupportedException();
-            }
 
             var url = ParseUrl(Url, Method);
             return await PostAsync<GenerateTextRequest, GenerateTextResponse>(request, url, Method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
@@ -2086,7 +2185,7 @@ namespace Mscc.GenerativeAI
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
 
-            var method = GenerativeAI.Method.CountTextTokens;
+            var method = GenerativeAI.Types.Method.CountTextTokens;
             var url = ParseUrl(Url, method);
             var json = Serialize(request);
             var payload = new StringContent(json, Encoding.UTF8, Constants.MediaType);
@@ -2111,10 +2210,6 @@ namespace Mscc.GenerativeAI
             CancellationToken cancellationToken = default)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
-            if (!_model.Equals($"{GenerativeAI.Model.BisonChat.SanitizeModelName()}", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new NotSupportedException();
-            }
 
             var url = ParseUrl(Url, Method);
             return await PostAsync<GenerateMessageRequest, GenerateMessageResponse>(request, url, Method, requestOptions, HttpCompletionOption.ResponseContentRead, cancellationToken);
@@ -2145,7 +2240,7 @@ namespace Mscc.GenerativeAI
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
 
-            var method = GenerativeAI.Method.CountMessageTokens;
+            var method = GenerativeAI.Types.Method.CountMessageTokens;
             var url = ParseUrl(Url, method);
             var json = Serialize(request);
             var payload = new StringContent(json, Encoding.UTF8, Constants.MediaType);
@@ -2164,15 +2259,10 @@ namespace Mscc.GenerativeAI
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns></returns>
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="request"/> is <see langword="null"/>.</exception>
-        /// <exception cref="NotSupportedException"></exception>
         public async Task<EmbedTextResponse> EmbedText(EmbedTextRequest request,
             CancellationToken cancellationToken = default)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
-            if (!_model.Equals($"{GenerativeAI.Model.GeckoEmbedding.SanitizeModelName()}", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new NotSupportedException();
-            }
 
             var url = ParseUrl(Url, Method);
             var json = Serialize(request);
@@ -2189,10 +2279,6 @@ namespace Mscc.GenerativeAI
             CancellationToken cancellationToken = default)
         {
             if (prompt == null) throw new ArgumentNullException(nameof(prompt));
-            if (!_model.Equals($"{GenerativeAI.Model.GeckoEmbedding.SanitizeModelName()}", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new NotSupportedException();
-            }
 
             var request = new EmbedTextRequest(prompt);
             return await EmbedText(request, cancellationToken);
@@ -2212,7 +2298,7 @@ namespace Mscc.GenerativeAI
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
 
-            var method = GenerativeAI.Method.CountMessageTokens;
+            var method = GenerativeAI.Types.Method.CountMessageTokens;
             var url = ParseUrl(Url, method);
             var json = Serialize(request);
             var payload = new StringContent(json, Encoding.UTF8, Constants.MediaType);
@@ -2236,17 +2322,12 @@ namespace Mscc.GenerativeAI
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>List of Embeddings of the content as a list of floating numbers.</returns>
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="request"/> is <see langword="null"/>.</exception>
-        /// <exception cref="NotSupportedException"></exception>
         public async Task<EmbedTextResponse> BatchEmbedText(BatchEmbedTextRequest request,
             CancellationToken cancellationToken = default)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
-            if (!_model.Equals($"{GenerativeAI.Model.GeckoEmbedding.SanitizeModelName()}", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new NotSupportedException();
-            }
 
-            var url = ParseUrl(Url, GenerativeAI.Method.BatchEmbedText);
+            var url = ParseUrl(Url, GenerativeAI.Types.Method.BatchEmbedText);
             var json = Serialize(request);
             var payload = new StringContent(json, Encoding.UTF8, Constants.MediaType);
             using var httpRequest = new HttpRequestMessage(HttpMethod.Post, url);

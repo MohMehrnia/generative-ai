@@ -1,17 +1,10 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
-using System;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
-#endif
-#if NET9_0
-using System;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
-#endif
-using FluentAssertions;
 using Mscc.GenerativeAI;
+using Mscc.GenerativeAI.Types;
+using Shouldly;
+using System;
+using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -30,7 +23,7 @@ namespace Test.Mscc.GenerativeAI
         {
             this.output = output;
             this.fixture = fixture;
-            _genAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            _genAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             _tuningJob = _genAi.SupervisedTuningJob();
         }
 
@@ -40,10 +33,10 @@ namespace Test.Mscc.GenerativeAI
             // Arrange
 
             // Act
-            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
 
             // Assert
-            vertexAi.Should().NotBeNull();
+            vertexAi.ShouldNotBeNull();
         }
 
         [Fact]
@@ -51,14 +44,14 @@ namespace Test.Mscc.GenerativeAI
         {
             // Arrange
             var expected = Model.Gemini20Flash001;
-            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertexAi = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
 
             // Act
             var model = vertexAi.SupervisedTuningJob();
             
             // Assert
-            model.Should().NotBeNull();
-            model.Name.Should().Be($"{expected.SanitizeModelName()}");
+            model.ShouldNotBeNull();
+            model.Name.ShouldBe($"{expected.SanitizeModelName()}");
         }
         
         [Fact]
@@ -72,9 +65,8 @@ namespace Test.Mscc.GenerativeAI
             };
             
             // Assert
-            await action.Should()
-                .ThrowAsync<ArgumentException>()
-                .WithMessage("Value cannot be null or empty.*");
+            var exception = await action.ShouldThrowAsync<ArgumentException>();
+            exception.Message.ShouldMatch("Value cannot be null or empty.*");
         }
         
         [Fact]
@@ -84,9 +76,8 @@ namespace Test.Mscc.GenerativeAI
             Func<Task> action = async () => await _tuningJob.Create(request: null);
 
             // Assert
-            await action.Should()
-                .ThrowAsync<ArgumentNullException>()
-                .WithParameterName("request");
+            var exception = await action.ShouldThrowAsync<ArgumentNullException>();
+            exception.ParamName.ShouldBe("request");
         }
         
         [Fact]
@@ -99,7 +90,7 @@ namespace Test.Mscc.GenerativeAI
             Func<Task> action = async () => await _tuningJob.Create(request);
             
             // Assert
-            await action.Should().ThrowAsync<HttpRequestException>();
+            await action.ShouldThrowAsync<HttpRequestException>();
         }
         
         [Fact]
@@ -110,7 +101,7 @@ namespace Test.Mscc.GenerativeAI
                 datasetUri: "gs://cloud-samples-data/ai-platform/generative_ai/gemini-1_5/text/sft_train_data.jsonl",
                 validationUri: "gs://cloud-samples-data/ai-platform/generative_ai/gemini-1_5/text/sft_validation_data.jsonl",
                 displayName: "tuned_gemini_1_5_pro",
-                new HyperParameters() { 
+                new SupervisedHyperParameters() { 
                     EpochCount = 4, 
                     AdapterSize = AdapterSize.AdapterSizeFour, 
                     LearningRateMultiplier = 1.0f
@@ -120,8 +111,8 @@ namespace Test.Mscc.GenerativeAI
             var result =  await _tuningJob.Create(request);
             
             // Assert
-            result.Should().NotBeNull();
-            result.Name.Should().NotBeNull();
+            result.ShouldNotBeNull();
+            result.Name.ShouldNotBeNull();
         }
 
         [Fact]
@@ -131,11 +122,11 @@ namespace Test.Mscc.GenerativeAI
             var result = await _tuningJob.List();
 
             // Assert
-            result.Should().NotBeNull();
+            result.ShouldNotBeNull();
             foreach (TuningJob item in result)
             {
                 output.WriteLine($"{item.TunedModelDisplayName}");
-                output.WriteLine($"Completed: {item.HasEnded} - {Enum.GetName(typeof(StateTuningJob), item.State)}");
+                output.WriteLine($"Completed: {item.HasEnded} - {Enum.GetName(typeof(TuningJob.StateType), item.State)}");
                 output.WriteLine($"{item.Name} ({item.CreateTime})");
             }
         }
@@ -150,9 +141,9 @@ namespace Test.Mscc.GenerativeAI
             var result = await _tuningJob.Get(name);
 
             // Assert
-            result.Should().NotBeNull();
-            result.Name.Should().Be(name);
-            output.WriteLine($"Completed: {result.HasEnded} - {Enum.GetName(typeof(StateTuningJob), result.State)}");
+            result.ShouldNotBeNull();
+            result.Name.ShouldBe(name);
+            output.WriteLine($"Completed: {result.HasEnded} - {Enum.GetName(typeof(TuningJob.StateType), result.State)}");
             output.WriteLine($"{result.Name} ({result.CreateTime})");
         }
 
@@ -168,7 +159,7 @@ namespace Test.Mscc.GenerativeAI
             var response = await _tuningJob.Cancel(name);
             
             // Assert
-            response.Should().NotBeNull();
+            response.ShouldNotBeNull();
             output.WriteLine(response);
         }
 
@@ -184,7 +175,7 @@ namespace Test.Mscc.GenerativeAI
             var response = await _tuningJob.Delete(name);
             
             // Assert
-            response.Should().NotBeNull();
+            response.ShouldNotBeNull();
             output.WriteLine(response);
         }
     }

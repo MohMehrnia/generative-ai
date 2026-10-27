@@ -1,11 +1,25 @@
-#if NET472_OR_GREATER || NETSTANDARD2_0
-using System;
-using System.Net.Http;
-#endif
-using Microsoft.Extensions.Logging;
-using System.Diagnostics.CodeAnalysis;
+/*
+ * Copyright 2024-2025 Jochen Kirstätter
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-namespace Mscc.GenerativeAI
+using Microsoft.Extensions.Logging;
+using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Net.Http;
+
+namespace Mscc.GenerativeAI.Types
 {
     #pragma warning disable SYSLIB1006 // Multiple logging methods cannot use the same event id within a class
     
@@ -40,8 +54,6 @@ namespace Mscc.GenerativeAI
         /// </summary>
         /// <param name="logger">Optional. Logger instance used for logging</param>
         /// <param name="methodName">Calling method</param>
-        /// <param name="url">URL of Gemini API endpoint</param>
-        /// <param name="payload">Data sent to the API endpoint</param>
         [LoggerMessage(EventId = 0, Level = LogLevel.Debug, Message = "[{MethodName}]")]
         public static partial void LogMethodInvokingRequest(
             this ILogger logger,
@@ -57,6 +69,12 @@ namespace Mscc.GenerativeAI
             this ILogger logger,
             string json);
 
+        [LoggerMessage(EventId = 0, Level = LogLevel.Error, Message = "Error deserializing JSON: {message}\n\n{json}")]
+        public static partial void LogJsonDeserialization(
+	        this ILogger logger,
+	        string message,
+	        string json);
+
         /// <summary>
         /// Logs <see cref="GenerativeModel"/>
         /// </summary>
@@ -65,6 +83,22 @@ namespace Mscc.GenerativeAI
         public static partial void LogGenerativeModelInvoking(
             this ILogger logger);
 
+        /// <summary>
+        /// Logs <see cref="Client"/>
+        /// </summary>
+        /// <param name="logger">Optional. Logger instance used for logging</param>
+        [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Client starting")]
+        public static partial void LogClientInvoking(
+            this ILogger logger);
+
+        /// <summary>
+        /// Logs <see cref="LiveModel"/>
+        /// </summary>
+        /// <param name="logger">Optional. Logger instance used for logging</param>
+        [LoggerMessage(EventId = 0, Level = LogLevel.Information, Message = "Live model starting")]
+        public static partial void LogLiveModelInvoking(
+            this ILogger logger);
+        
         /// <summary>
         /// Logs <see cref="DynamicModel"/>
         /// </summary>
@@ -98,7 +132,7 @@ namespace Mscc.GenerativeAI
             string message);
 
         /// <summary>
-        /// Logs <see cref="BaseModel"/> when exception thrown to run an external application.
+        /// Logs <see cref="BaseModel"/> when exception thrown.
         /// </summary>
         /// <param name="logger">Optional. Logger instance used for logging</param>
         /// <param name="index">Nth attempt of request sent.</param>
@@ -106,5 +140,39 @@ namespace Mscc.GenerativeAI
         public static partial void LogRequestNotSuccessful(
             this ILogger logger,
             int index);
+
+        /// <summary>
+        /// Logs <see cref="BaseModel"/> when exception thrown.
+        /// </summary>
+        /// <param name="logger">Optional. Logger instance used for logging</param>
+        /// <param name="index">Nth attempt of request sent.</param>
+        /// <param name="message">Message to log.</param>
+        [LoggerMessage(EventId = 0, Level = LogLevel.Error, Message = "Request #{index} failed. Response received: {message}")]
+        public static partial void LogRequestNotSuccessful(
+            this ILogger logger,
+            int index,
+            string message);
+
+        /// <summary>
+        /// Logs <see cref="BaseModel"/> when exception thrown.
+        /// </summary>
+        /// <param name="logger">Optional. Logger instance used for logging</param>
+        /// <param name="index">Nth attempt of request sent.</param>
+        /// <param name="message">Message to log.</param>
+        [LoggerMessage(EventId = 0, Level = LogLevel.Error, Message = "Request #{index} failed. Exception caught: {message}")]
+        public static partial void LogRequestException(
+	        this ILogger logger,
+	        int index,
+	        string message);
+
+        /// <summary>
+        /// Logs a warning when a MIME type is not in the hardcoded list of verified MIME types.
+        /// </summary>
+        /// <param name="logger">Optional. Logger instance used for logging</param>
+        /// <param name="mimeType">The unverified MIME type.</param>
+        [LoggerMessage(EventId = 0, Level = LogLevel.Warning, Message = "The MIME type `{mimeType}` is not verified in the local SDK's supported list, but the upload will proceed to let the server infer/validate.")]
+        public static partial void LogMimeTypeNotVerified(
+            this ILogger logger,
+            string mimeType);
     }
 }

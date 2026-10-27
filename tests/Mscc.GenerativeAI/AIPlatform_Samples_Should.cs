@@ -1,15 +1,10 @@
-﻿#if NET472_OR_GREATER || NETSTANDARD2_0
-using System.Collections.Generic;
-using System.Threading.Tasks;
-#endif
-#if NET9_0
-using System.Collections.Generic;
-using System.Threading.Tasks;
-#endif
-using FluentAssertions;
-using Mscc.GenerativeAI;
+﻿using Mscc.GenerativeAI;
+using Mscc.GenerativeAI.Types;
+using Shouldly;
 using System;
+using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -28,9 +23,8 @@ namespace Test.Mscc.GenerativeAI
         public async Task Gemini_QuickStart()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var generationConfig = new GenerationConfig
             {
                 Temperature = 0.4f,
@@ -51,15 +45,16 @@ namespace Test.Mscc.GenerativeAI
             var responseStream = model.GenerateContentStream(request);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 fullText.Append(response?.Text);
             }
-            fullText.ToString().Should().Contain("blueberry");
+            fullText.ToString().ShouldContain("blueberry");
             output.WriteLine(fullText.ToString());
         }
 
@@ -67,9 +62,8 @@ namespace Test.Mscc.GenerativeAI
         public async Task Multimodal_Multi_Image()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
 
             // Images
             var colosseum = await TestExtensions.ReadImageFileBase64Async(
@@ -100,37 +94,27 @@ namespace Test.Mscc.GenerativeAI
             var responseStream = model.GenerateContentStream(request, options);
             
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 fullText.Append(response?.Text);
             }
-            fullText.ToString().Should().Contain("redeemer");
+            fullText.ToString().ShouldContain("redeemer");
             output.WriteLine(fullText.ToString());
 
-            // // Act
-            // var response = await model.GenerateContent(request);
-            //
-            // // Assert
-            // response.Should().NotBeNull();
-            // response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            // //response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            // //response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
-            // //response.Text.Should().Contain("redeemer");
-            // output.WriteLine(response?.Text);
-            // output.WriteLine(fullText.ToString());
+
         }
 
         [Fact]
         public async Task Multimodal_Video_Input()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var request = new GenerateContentRequest("What's in the video?");
             request.Contents[0].Role = Role.User;
             request.Contents[0].Parts.Add(new FileData
@@ -144,37 +128,27 @@ namespace Test.Mscc.GenerativeAI
             var responseStream = model.GenerateContentStream(request);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 fullText.Append(response?.Text);
             }
-            fullText.ToString().Should().Contain("Zootopia");
+            fullText.ToString().ShouldContain("Zootopia");
             output.WriteLine(fullText.ToString());
 
-            // Act
-            // var response = await model.GenerateContent(request);
 
-            // Assert
-            // response.Should().NotBeNull();
-            // response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            // //response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            // //response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
-            // response.Text.Should().Contain("Zootopia");
-            // output.WriteLine(response?.Text);
-            // output.WriteLine(fullText.ToString());
         }
 
         [Fact]
         public async Task With_SafetySettings()
         {
             // Arrange
-            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region);
+            var vertex = new VertexAI(projectId: fixture.ProjectId, region: fixture.Region, accessToken: fixture.AccessToken);
             var model = vertex.GenerativeModel(model: _model);
-            model.AccessToken = fixture.AccessToken;
             var generationConfig = new GenerateContentConfig
             {
                 Temperature = 0.4f,
@@ -203,28 +177,19 @@ namespace Test.Mscc.GenerativeAI
             var responseStream = model.GenerateContentStream(request);
 
             // Assert
-            responseStream.Should().NotBeNull();
+            responseStream.ShouldNotBeNull();
             await foreach (var response in responseStream)
             {
-                response.Should().NotBeNull();
-                response.Candidates.Should().NotBeNull().And.HaveCount(1);
-                response.Text.Should().NotBeEmpty();
+                response.ShouldNotBeNull();
+                response.Candidates.ShouldNotBeNull();
+                response.Candidates.Count.ShouldBe(1);
+                response.Text.ShouldNotBeEmpty();
                 fullText.Append(response?.Text);
             }
-            fullText.ToString().Should().Contain("assist");
+            fullText.ToString().ShouldContain("assist");
             output.WriteLine(fullText.ToString());
 
-            // Act
-            // var response = await model.GenerateContent(request);
 
-            // Assert
-            // response.Should().NotBeNull();
-            // response.Candidates.Should().NotBeNull().And.HaveCount(1);
-            // //response.Candidates.FirstOrDefault().Content.Should().NotBeNull();
-            // //response.Candidates.FirstOrDefault().Content.Parts.Should().NotBeNull().And.HaveCountGreaterThanOrEqualTo(1);
-            // response.Text.Should().Contain("assist");
-            // output.WriteLine(response?.Text);
-            // output.WriteLine(fullText.ToString());
         }
     }
 }

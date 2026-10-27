@@ -8,9 +8,751 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- implement Automatic Function Call (AFC)
 ### Changed
 ### Fixed
+
+## 3.1.0
+
+### Added
+
+- add model 'gemini-3.1-pro-preview'
+- add model 'gemini-3.1-pro-preview-customtools'
+- add model 'gemini-3.1-flash-image-preview' (ddf830e)
+- add model `gemini-embedding-2-exp-11-2025` (9450d29)
+- add handling of Gemini Embedding 2 model (bd3b50c)
+- add `UseFileSearch` helper (dc8c718)
+- add method `RegisterFiles` (30e80fb)
+- add property `ModelStatus` (c1840ca)
+- add sealed access modifier (4d87350)
+
+### Changed
+
+- chore: housekeeping (5de12b0)
+- chore: clean up usings (86f72b4)
+- upgrade NuGet packages (5e55d45)
+- revision 20260217 (b1cd9cc)
+- sync with latest Discovery API (7fd6f0e)
+- revision 20260226 (a77cfec)
+- sync with latest Discovery API (0482e26)
+- remove model 'gemini-exp-1206'
+- remove model 'gemini-2.5-flash-preview-09-2025'
+- remove model 'imagen-4.0-generate-preview-06-06'
+- remove model 'imagen-4.0-ultra-generate-preview-06-06'
+- sync types to latest Discovery API (4fcff8c)
+- sync types to latest Discovery API (4ca4ecb)
+- latest v1beta (a1cfab1)
+- revision 20260201 (dd71c8c)
+- sync types to latest Discovery API (0eb7f65)
+- revision 20260207 (e76af2c)
+- cleanup code due to removed models (297c84b)
+- remove model `embedding-gecko-001`
+- remove model `gemini-2.0-flash-exp`
+- remove model `gemini-2.0-flash-lite-preview-02-05`
+- remove model `gemini-2.0-flash-lite-preview`
+- remove model `gemini-2.5-flash-image-preview`
+- remove model `embedding-001`
+- remove model `text-embedding-004`
+- remove model `gemini-embedding-exp-03-07`
+- remove model `gemini-embedding-exp` (43c5a0e)
+- upgrade NuGet packages (fcc5aac)
+- update store name (836b3b6)
+- upgrade file size limits (a2f29c7)
+- chore: fix solution (f53dac3)
+- sync enum (174a170)
+- revision 20260106 (cb3320b)
+- add test to `RegisterFiles` (c7a0c44)
+- revision 20260112 (499b770)
+- update XML doc (cfbffc3)
+- change `Part` handling in Content (83fd704)
+- Merge pull request #188 from mscraftsman/dependabot/nuget/Microsoft.SourceLink.GitHub-10.0.103 (25956b1)
+- Merge pull request #187 from mscraftsman/dependabot/nuget/Microsoft.Extensions.AI.Abstractions-10.3.0 (f7da27c)
+- Merge pull request #186 from mscraftsman/dependabot/nuget/Microsoft.Bcl.AsyncInterfaces-10.0.3 (afcd1c0)
+- Merge pull request #184 from mscraftsman/dependabot/nuget/coverlet.collector-8.0.0 (05e9cc4)
+- Bump Microsoft.SourceLink.GitHub from 8.0.0 to 10.0.103 (d51206e)
+- Bump Microsoft.Extensions.AI.Abstractions from 10.2.0 to 10.3.0 (ec41319)
+- Bump Microsoft.Bcl.AsyncInterfaces from 10.0.2 to 10.0.3 (a791a7b)
+- Bump coverlet.collector from 6.0.4 to 8.0.0 (35b6ae0)
+- Merge pull request #178 from mscraftsman/dependabot/nuget/System.Text.Encodings.Web-10.0.2 (4973a8a)
+- Bump System.Text.Encodings.Web from 10.0.1 to 10.0.2 (50c0c28)
+- Merge pull request #177 from mscraftsman/dependabot/nuget/Microsoft.Extensions.AI-10.2.0 (3b90a64)
+- Merge pull request #179 from mscraftsman/dependabot/nuget/System.Text.Json-10.0.2 (97ea62e)
+- Merge pull request #180 from mscraftsman/dependabot/nuget/Google.Protobuf-3.33.5 (d459263)
+- Bump Google.Protobuf from 3.33.4 to 3.33.5 (2f73375)
+- Bump System.Text.Json from 10.0.1 to 10.0.2 (e02974c)
+- Bump Microsoft.Extensions.AI from 10.1.1 to 10.2.0 (f4a14ac)
+- Merge pull request #176 from mscraftsman/dependabot/nuget/multi-3c59e3390c (9c8beb6)
+- Merge pull request #174 from mscraftsman/dependabot/nuget/multi-e794947be9 (be46a1f)
+- Merge pull request #173 from mscraftsman/dependabot/nuget/multi-00e2f6d115 (f627e4a)
+- Merge pull request #171 from mscraftsman/dependabot/nuget/Microsoft.Extensions.AI.Abstractions-10.2.0 (1c945e1)
+- Merge pull request #170 from mscraftsman/dependabot/nuget/Microsoft.Bcl.AsyncInterfaces-10.0.2 (8ee669f)
+- Bump Microsoft.Extensions.DependencyInjection.Abstractions and Microsoft.Extensions.Options (af960f9)
+- Bump Microsoft.Extensions.Configuration.Abstractions and Microsoft.Extensions.Configuration.Json (95759c6)
+- Bump Microsoft.Extensions.Configuration.Abstractions and Microsoft.Extensions.Configuration.EnvironmentVariables (fa11fb0)
+- Bump Microsoft.Extensions.AI.Abstractions from 10.1.1 to 10.2.0 (62ad14a)
+- Bump Microsoft.Bcl.AsyncInterfaces from 10.0.1 to 10.0.2 (e224386)
+- Merge pull request #167 from mscraftsman/dependabot/nuget/Microsoft.AspNetCore.Http.Abstractions-2.3.9 (a68113c)
+- Merge pull request #166 from mscraftsman/dependabot/nuget/Google.Protobuf-3.33.4 (d6bc22e)
+- Bump Microsoft.AspNetCore.Http.Abstractions from 2.3.0 to 2.3.9 (9fb4618)
+- Bump Google.Protobuf from 3.33.2 to 3.33.4 (3ba2683)
+
+### Fixed
+
+- fix tests using Cloud Storage (6a2a115)
+
+## 3.0.2
+
+### Added
+
+- add sample from #164 (4d1676a)
+- add tests for #164 (81425b8)
+- add interface `ILogger` to `GeminiEmbeddingGenerator` (edde334)
+- add quick access to models response (c5984d0)
+
+### Fixed
+
+- fix mapping of embeddings #164 (2c5b343)
+
+## 3.0.1
+
+### Added
+
+- add model `gemini-3-flash-preview` (36873ad)
+- add handling of `CreatedAt` (920782c)
+- map `PromptFeedback` (319b715)
+- map `CitationMetadata` (f16b007)
+- add property `DisplayName` (7f6d835)
+- add type `StreamableHttpTransport` (33ecdf0)
+- add property `VeoDataMixtureRatio` (0a187d2)
+- add tool `McpServer` (53886fd)
+- add tool `ToolParallelAiSearch` (4345b06)
+- add `RetryStatusCodes` to AdditionalProperties (0f95334)
+- provide initial dictionary of function names (00184a6)
+- add new samples to solution (e99f48b)
+- add sample for issue #163 (41e940f)
+- add sample for #162 (e6188b7)
+- add test for #163 (e4415ff)
+- add globbing (9a1fbd1)
+- add set constraints (aa7b10f)
+- add XML comments (acef44b)
+- add `AsBuilder` extension method (bc2e811)
+
+### Changed
+
+- remove extension method `AsBuilder` (f79b75f)
+- refactor lazy instantiation (6c02503)
+- split `Directory.Build.props` (e09bd76)
+- improve mapping of `UsageMetadata` (1e67c92)
+- refactor to version 3.0.0 (1914d6a)
+- parse Cloud Storage URLs (d82b62b)
+- chore: add XML comment (851c52f)
+- chore: formatting (e89cf32)
+- upgrade NuGet packages (ac6c10b)
+- upgrade NuGet packages (c15d2cf)
+- update Dev Container (3141863)
+- use GitHub variable (0cc22b9)
+- extend build pipeline (bec6e5e)
+- update using statements (1390b4e)
+- sync latest models (835e612)
+- sync with latest Discovery APIs (95b92e4)
+- revision 20251219 (3600258)
+- revision 20251218 (db39bc6)
+
+### Fixed
+
+- refactor `ToChatMessage` improving handling of `ThoughtSignature` #163 (ddfaa8d)
+- Merge pull request #165 from mscraftsman/fix-issue-164-12176495308426868827 (c8d748e)
+- Fix: Return multiple embeddings for multiple values (3600715)
+- Merge pull request #161 from mscraftsman/alpha (3ca39eb)
+
+## 3.0.0
+
+### Added
+
+- add model `lyria-realtime-exp` (8f38cb1)
+- add model `gemini-2.5-flash-native-audio-preview-12-2025` (92816d9)
+- add model `deep-research-pro-preview-12-2025` (0af11f8)
+- add code generator (8d6804e)
+- add GenAI Client (8308439)
+- add `Interactions` (44b3855)
+- add `Interaction` API (f0c8fad)
+- add `Interaction` specific enums add debugger information (b45c94c)
+- add types for `genai` compatibility (f526257)
+- add logging for Client and Live (f2281c0)
+- refactor tests to `Shouldly` (d83cc10)
+- implement Automatic Function Call (AFC)
+- add automatic function calling (82a44e8)
+- add test for automatic function calling (c666c9b)
+- add overloading methods for streaming API calls (5fc6757)
+- add streaming POST method (fb39cbe)
+- add polymorphism handling for `Content` (70b4df3)
+- generate `ThinkingLevel` globally (8ddb398)
+- add medium and minimal thinking level (78cf867)
+- generate `ThinkingLevel` globally (1ca480f)
+- add property `ThinkingLevel` (Interaction API) (423b247)
+- generate `ThinkingLevel` globally (08fb37d)
+- add tests for Interaction API (2e5f6e5)
+- add polymorhpism to generate content (bd12c2a)
+- add flexible enum serialization (135ca7c)
+- add ultra high media resolution (1dabf7b)
+- add type `InteractionSseEvent` (a48773d)
+- call server-side events endpoint of Interaction API (53ad3cf)
+- generate global enum `TuningMode` (d52dcd2)
+- use custom type for `ContentFilter.Reason` (fd8df88)
+- generate global enum `TaskType` (ee52b23)
+- generate global enums `DynamicRetrievalConfigMode` and `FunctionCallingConfigMode` (d415640)
+- add `ILogger` interface (898c217)
+- add `ReplicatedVoiceConfig` (0bdf5b2)
+- add better access to discovery files (89b2358)
+- use `List<>` (eb80d1e)
+- explicitly ignore type `Model` (2e168fd)
+- generate concatenated enum files (11a365f)
+- add option to skip the download from the APIs (67ac75a)
+- add semi-automatic script to generate C# types. (a070122)
+- set sorted baseline of Discovery APIs (a636a85)
+- change location of `Client` (e10806c)
+- add MAUI sample (ab4dd15)
+- add XML docs (7c6c3eb)
+- add a couple of fluent extension methods #148 (058978d)
+- add test for streaming content (c1c2e22)
+- add debugger information (f102249)
+- add delegate invocation (b2d17f0)
+- add tests for tool usage (c18ecd4)
+- add dynamic function invocation (f4c1de6)
+- add enum member value (Interaction API) (8ae3fae)
+- add command switch to specify API version (b7858ef)
+- add test for GenAI Interactions (9758fb5)
+- add using statement (f7ab88e)
+- add condition for using statement (5c92f06)
+- add prefix to generated files (4ba46d7)
+- add GenAI types (00a8ab8)
+- flatten types location (c53d1fc)
+- generate Discovery types (381c404)
+- generate Discovery types (d8a6c87)
+- add auto generated types (8585f36)
+- add auto generated types (283b5d0)
+- add auto generated types (4e431dc)
+- add auto generated types (f94c1cb)
+- add auto generated types (5af6381)
+- add auto generated types (6ec0dab)
+- add auto generated types (2db0653)
+- generate enum types (83fd703)
+- add type replacements (c3393e3)
+- add new type replacement (f3590d3)
+- add new type replacement (309e171)
+
+### Changed
+
+- refactor tests to `Shouldly` (50be963)
+- improve `FunctionResponse` value (83b3e19)
+- replace `JsonStringEnumConverter` with `FlexibleEnumConverterFactory` converter while writing (1b43b1f)
+- evaluate `JsonStringEnumMemberNameAttribute` and `EnumMemberAttribute` (e3c9f6f)
+- change scope of `HttpClientFactory` field (6b43d67)
+- use snake case to read API response (9b9136e)
+- use default ctor (0095281)
+- simplify ctor use (1285112)
+- change scope of ctor (cb77abf)
+- improve RegEx match pattern (f26d95e)
+- truncate JSON output for logging (8bdd72a)
+- truncate thoughtSignature in logs (5d0f63e)
+- sync differences between API versions (811a825)
+- sync API v1alpha and v1beta (a3f4104)
+- add replacement (c707e41)
+- improve type generation (ce791ef)
+- improve XML comments (1ab7436)
+- review assignment of `accessToken` (df7da0c)
+- change expected test result (376f14f)
+- amend log description (06c314b)
+- use Access Token for Vertex AI (0ac586c)
+- cleanup rebase from `main` (99ff615)
+- complete rebase from `main` generate Discovery types (ff14cae)
+- substitute types with generated code (0ef8d71)
+- remove duplicate code covered by generation (2f40c75)
+- refactor enum access (b9ba274)
+- remove obsolete types (12003b0)
+- handling of nullable type (54a049e)
+- adjust placement in order of execution (367bb8a)
+- refactor / move types to new namespace (ef5d765)
+- remove duplicate code covered by generation (dcab036)
+- remove duplicate code covered by generation (71afc7a)
+- remove duplicate code covered by generation (dd75732)
+- update model (00a81b3)
+- housekeeping (c641e30)
+- change parameter type (0cb4cac)
+- remove duplicate code covered by generation (ffbd969)
+- revision 20251215 (040972f)
+- revision 20251215 (0d1bac3)
+- revision 20251212 (c036183)
+- revision 20251211 (84ace7d)
+- revision 20251210 (c6b2642)
+- revision 20251210 (e7c1816)
+- revision 20251210 (2eeee41)
+- improve code generation (87baca4)
+- remove duplicate code covered by generation (c91f764)
+- remove duplicate code covered by generation (d60f2e6)
+- ignore IDE warning (981bcea)
+- avoid property name conflict (3faa00c)
+- ignore certain type members (48eab86)
+- update namespace and using statements (a5a47ee)
+- update namespace and using statements (b825697)
+- update namespace and using statements (bb6eb4d)
+- change to generated types (Discovery API) (b193629)
+- create unique partial types and unified enums (926fa61)
+- refactor for new namespace and types (28d25a5)
+- remove auto-generated files from repository ;-) (25a280f)
+- refactor tests for generated types (06c4169)
+- change to generated types (Discovery API) (1e625d0)
+- change to generated types (Discovery API) (f2f220d)
+- remove inappropriate types (0035dfd)
+- update generated types (424fad2)
+- regenerate types (857116a)
+- housekeeping (74b86e0)
+- housekeeping (52a9d3f)
+- substitute common type names (b4f29c5)
+- remove last linefeed (d3cf146)
+- remove last linefeed (11e7b0f)
+- update generated types (feef5e7)
+- flatten enum to types folder (5f43ec8)
+- restore previous state (cf6f184)
+- stick to .NET 9.0 (samples) (7aebc88)
+- use unlimited session turns (a5a12bc)
+- upgrade Nuget packages (c0a8e42)
+- Merge pull request #160 from mscraftsman/dependabot/nuget/Microsoft.Extensions.AI.Abstractions-10.1.1 (2c937b6)
+- Bump Microsoft.Extensions.AI.Abstractions from 10.1.0 to 10.1.1 (d28d58a)
+- chore: add / amend XML docs (f46bc29)
+- revision 20251204 (86bd893)
+- revision 20251208 (0c031c9)
+- remove model `gemini-2.0-pro-exp` remove model `gemini-2.0-pro-exp-02-05` remove model `gemini-2.0-flash-live-001` (342a563)
+
+### Fixed
+
+- fix test configuration fixture (dc764d9)
+
+## 2.9.8
+
+### Added
+
+- add constructor parameter `accessToken` #157 (81ad7f9)
+- add payload folder (6a7c757)
+
+### Changed
+
+- upgrade NuGet packages (a5c5de6)
+- sync test fixtures (130c21f)
+- update tests to use AccessToken (8528329)
+
+## 2.9.7
+
+### Added
+
+- add and assign interface `ITool` (22d73ec)
+- add `ExternalApi` search functionality (Vertex AI) (c1b4ba7)
+- add handling of `ToolConfig` (34c565b)
+- add media content as byte array or stream (0925ebd)
+- add grounding with Vertex AI Search (90c53ab)
+- add generic handling of Gemini tools (9cd60a8)
+- add tests for various tools (840c413)
+
+### Changed
+
+- amend tests for Vertex AI (82d6a7a)
+- enable Vertex AI configuration (5a911c5)
+
+## 2.9.6
+
+### Added
+
+- add various hosted tools (4892ae0)
+- add MEAI samples of using Web Search and Code Interpreter (4d0e489)
+
+### Changed
+
+- use named parameters (77f698b)
+- upgrade NuGet packages (04206c1)
+
+### Fixed
+
+- fix optional toolConfig.functionCallConfig handling (25be2b3)
+
+## 2.9.5
+
+### Added
+
+- add mapping of `ThinkingLevel` (e7adca0)
+- add handling of `Dimensions` (2505516)
+- add fluent methods (7e7e0f1)
+- add helper method to use `FileSearch` (0adaa26)
+- add sample using Microsoft Agent Framework (04fcbef)
+- add `ILogger` parameter (88b00f2)
+- add tests for GetResponseAsync (3425cb0)
+- add .NET version specifics (eab893e)
+- Merge remote-tracking branch 'origin/main' (018a484)
+- Merge pull request #153 from PederHP/FixComputerUseEnvironment (d054d02)
+
+### Changed
+
+- remove model `learnlm-2.0-flash-experimental` 
+- remove model `learnlm-1.5-pro-experimental` (83abac8)
+- remove model `gemini-2.5-pro-preview-03-25` 
+- remove model `gemini-2.5-pro-preview-05-06` 
+- remove model `gemini-2.5-pro-preview-06-05` 
+- remove model `gemini-2.0-flash-thinking-exp-01-21` 
+- remove model `gemini-2.0-flash-thinking-exp` 
+- remove model `gemini-2.0-flash-thinking-exp-1219` 
+- remove model `gemini-2.0-flash-thinking-exp-no-thoughts` (b76a2c0)
+- provide discontinuation date (d26a4e6)
+- remove API key for Google Maps tool (f89e0a9)
+- extend sample MEAI project (a514c9f)
+
+### Fixed
+
+- Fix bugs (734828f)
+- Fix JsonConverter type for ComputerUseEnvironment enum (247ed9a)
+
+## 2.9.4
+
+### Added
+
+- add model `gemini-3-pro-image-preview` add model `nano-banana-pro-preview` (31388f3)
+- add model `gemini-3-pro-preview` (9981e7e)
+- add license header check (af98ac8)
+- add license header for code files (f9dd69b)
+- Add support for thought_signature in function calls #145 (e0197cd)
+- add property `Shape` (17dc6dd)
+- add devcontainer for better Codespace (.NET 10) (255e48d)
+- add RequestOptions (d82aa66)
+- add ILogger functionality (b7b8a98)
+- apply `RetryDelay` to retry strategy for HTTP 429 #136 (7066bc9)
+- feat: Handle Cloud Storage URIs in AddMedia() (da1d52c)
+- feat: Handle HTTP 429 with Retry-After header (457331e)
+- provide `Description` in enums (c61f4a0)
+- test enum value DescriptionAttribute (87cb93a)
+- add Vertex AI client (eaad8bf)
+- test enum DescriptionAttribute (141738e)
+- use enum property #130 (89d187b)
+- support compute tokens (70124b6)
+- support count tokens (177cfc0)
+- support Function call argument streaming for all languages (0d73195)
+- Successfully created the `Console.Issue124` console project in the `samples` directory. (bafb29f)
+- Merge branch 'main' into fix_double_encoding (def3a33)
+- Merge pull request #136 from mscraftsman/feature/handle-http-429-retry-after (cdd77c6)
+- Merge pull request #137 (748a981)
+- Merge pull request #139 (f20c366)
+- Merge pull request #141 (8c929d4)
+- Merge pull request #142 from mscraftsman/feature-issue-124 (949a079)
+- Merge pull request #143 from xoofx/fix-thought (d03a3e3)
+- Apply PR 146 to current code base (d2886fd)
+- Merge pull request #146 from PederHP/fix_double_encoding (248a25d)
+- Merge pull request #147 from PederHP/thought_issue_rebased (b488013)
+- Merge pull request #152 (f85b42e)
+
+### Changed
+
+- remove model `gemini-2.0-flash-preview-image-generation`
+- remove model `imagen-3.0-generate-001`
+- remove model `imagen-3.0-generate-002-exp`
+- remove model `imagen-4.0-generate-preview-05-20`
+- remove model `imagen-4.0-ultra-generate-exp-05-20`
+- remove model `imagen-4.0-ultra-generate-preview-06-06`
+- remove model `veo-2.0-generate-001`
+- remove model `veo-3.0-fast-generate-preview`
+- remove model `lyria-base-001` (bad5036)
+- change model (e2a109b)
+- change `RetrievedContext` (98c90c9)
+- extend `FinishReason` (7c2c905)
+- use `JsonStringEnumConverter` instead of `EnumMemberAttribute` (52a11c9)
+- Address code review: add null checks in test reflection code (f8957aa)
+- Put check of thought before regular response (76be9c3)
+- Refactor DataContent instantiation for readability (22b2d80)
+- Change data encoding to Base64 for InlineData (532ee13)
+- Complete review of Thought signatures #149 (e0197cd)
+- Bump Microsoft.Extensions.AI from 10.0.0 to 10.0.1 (4441a00)
+- upgrade to .NET 10 (938919a)
+- revision 20251117 (b779025)
+- revision 20251201 (167df08)
+- upgrade NuGet packages (be8daf0)
+- Bump Microsoft.Extensions.AI.Abstractions from 10.0.0 to 10.0.1 (b622e5f)
+- Bump Google.Apis.Auth from 1.72.0 to 1.73.0 (f11aa7d)
+- rename file for Jules and other AI agents. (88db222)
+- change label (0eaabff)
+- adjust editor configuration (2316b3e)
+- use CSV files ;-) (2dd41aa)
+- rename project (e086174)
+- remove duplicate enum (dbac130)
+- update model reference (2199919)
+- read more env vars to allow testing with multiple clients. (639d5b7)
+- read env var (622a395)
+- Formatting (ea6c3bb)
+- Formatting (030f84a)
+- chore: update test (c8e2259)
+- revert tests (ef143d8)
+
+### Fixed
+
+- fix broken retry mechanism #144 (c07809a)
+- Fix thinking responses when they don't include a ThoughtSignature. (c8cc181)
+- fixes (97a4da3)
+- Fix thought_signature preservation for image parts in MEAI mapping (59f1c9f)
+- Enhance ThoughtSignature handling in AbstractionMapper for improved serialization and preservation (99a8bc4)
+
+## 2.9.3
+
+### Added
+
+- add property `ThinkingLevel` (648bbea)
+- add `MediaResolution` to `Part` (6096fa9)
+- add enum `ThinkingLevel` (f1df9cc)
+- add enum `PartMediaResolutionLevel` (85651fa)
+- add Stream upload in FileSearchStore #129 (ec95249)
+
+### Changed
+
+- amend trigger to publish docs [skip ci] (a3075ab)
+- remove trigger on branch [skip ci] (f1aa263)
+
+## 2.9.2
+
+### Added
+
+- add generic `FromJson` method (0938cbe)
+- add property `MetadataFilter` (c8fdcfe)
+- add properties `ImageOutputOptions` and `PersonGeneration` (b1c4b9a)
+- add properties `AudioTimestamp`, `ModelSelectionConfig` and `RoutingConfig` (faa1cca)
+- add property `DisplayName` to `Blob` (0b1e40f)
+- add values are `1K`, `2K`, `4K` (977b88b)
+- add value for Vertex AI (7c55f56)
+- add properties for Vertex AI (20798e1)
+- feat: add sample for ResponseSchema with XML documentation (6bf6b60)
+- Merge pull request #128 from mscraftsman/feature/upgrade-nuget-packages (1ea269d)
+- Merge pull request #126 from mscraftsman/issue/120/add-schema-xmldoc-sample (038253d)
+- add issue template (2cb7afa)
+- add dropdown (af4ee5e)
+- add no response reminder (f7136d3)
+- add namespace explicitly (60ace6b)
+- add Logging (ee116e3)
+- enable IDX features (216c8fa)
+
+### Changed
+
+- update XML documentation (b2fbae9)
+- update data types from discovery doc (ecff5ef)
+- change property to List<> (e272df2)
+- remove property `FunctionCall` (0d269bc)
+- change to .NET 10 (33b6933)
+- upgrade NuGet packages (86dc247)
+- upgrade NuGet packages (0a6cd2c)
+- feat: Upgrade NuGet packages in samples projects (881ced7)
+- upgrade NIX to .NET 10 (878f96c)
+- improve GitHub action (0f34e0b)
+- extend README (bd00fce)
+- rename template (39485b3)
+- improve wording (14b038d)
+- remove title (a00df65)
+- improve template (9a9b164)
+- improve CI trigger (f593db8)
+- improve NIX environment (d10f7fd)
+- fix validation errors (c12cf16)
+- use .NET 10.0 (5d543f3)
+- use .NET 10.0 (7b15853)
+- disable CA1712 (6a269a5)
+- exclude Python venv (d98139c)
+
+## 2.9.1
+
+### Added
+
+- add .NET 10.0 (ca4f1e4)
+- refactor for .NET 10.0 (2af575a)
+- add guardrail for invalid chars in resource names. (b6f8c30)
+
+### Changed
+
+- ignore warning CA1054 (d663707)
+- simplify test code (d7192b0)
+
+## 2.9.0
+
+### Added
+
+- add `FileSearch` and `FileSearchStores` (dc36c9f)
+- add convenience property `Stores` (b23dc65)
+- add tests for `FileSearch` and `FileSearchStores` (ef6bc61)
+- add log message for failed HTTP request (aa6ba28)
+- add client/resource for `Documents` (a76d159)
+- add `CustomLongRunningOperation` (35393ce)
+- add common interface for different `Operations` (8ca923a)
+- add client/module for `Operations` (cdc98f2)
+- add sample for `FileSearch` (7de8efc)
+- add MIME type guard for `FileSearchStore` (fa48689)
+- add v1alpha discovery for Vertex AI (d463b55)
+
+### Changed
+
+- refactor cloning of `HttpRequestMessage` (04a55c7)
+- change `CustomMetadata` to a list (c40e335)
+- change access modifier (75c7794)
+- increased outputTokenLimit for Nano Banana (ab429b2)
+- revision 20251106 (fde1e30)
+- Merge pull request #121 from mscraftsman/dependabot/nuget/dot-config/docfx-2.78.4 (bcca495)
+- upgrade docfx from 2.78.3 to 2.78.4 (9b40a40)
+- chore: housekeeping (94b90c7)
+- chore: use CancellationToken (8350179)
+- chore: add ILogger (b349daf)
+- chore: add XMLdocs (7728740)
+
+## 2.8.25
+
+### Added
+
+- add improvements to Schema generation #120 (a844a88)
+- add test from `dotnet-genai` (MEAI) (f4520d8)
+- add extension methods `AsI...` (921e508)
+
+### Changed
+
+- remove obsolete `DescriptionAttribute` (7376bc6)
+- upgrade NuGet packages (195d341)
+- toggle namespace usage (8935529)
+- using namespace Json.Schema.Generation to annotate types for JSON schema. (357e083)
+- amend test with `ExpandoObject` (02b1c70)
+- revision 20251103 (105394f)
+
+## 2.8.24
+
+### Added
+
+- add `FileSearchStore` handling (87eea39)
+- add new test for structured output (fdd9e40)
+- add missing namespace (f6af732)
+- add property `AutoTruncate` (a2b376a)
+
+### Changed
+
+- update models for Live API (2f0d0bb)
+- update enum `TaskType` (10ab9eb)
+- update enum `PersonGeneration` (070ff0b)
+- update XMLdoc (sync with genai) (ab69baf)
+- revision 20251028 (708606c)
+- revision 20251031 (1c33282)
+
+## 2.8.23
+
+### Added
+ 
+- add endpoint `v1alpha` (d8f19d8)
+- add model `lyria-realtime-exp` (9e66940)
+- add property `TimeRangeFilter` to `EnterpriseWebSearch` (7b75d61)
+- chore: sync with `EnterpriseWebSearch` (6a16f9f)
+
+### Changed
+
+- rename enum `BlockingConfidence` to `PhishBlockThreshold` (63d6d82)
+
+### Fixed
+
+- remove obsolete model checks #119 (016c276)
+
+## 2.8.22
+
+### Added
+
+- add model `lyria-realtime-exp` (f8a0f6d)
+- add enum `HttpElementLocation` (4cb3e93)
+- Merge pull request #118 from ddunkin/batch (c8004af)
+- add target moniker and XMLdoc (cc539c0)
+- Correct batch get return docs. (4e988c2)
+- Fix inlinedResponse key, support typed batch responses. (aca7d21)
+
+### Changed
+
+- update `ApiKeyConfig` (d3e169f)
+- remove property `AuthConfig` from tool `GoogleMaps` (ec851eb)
+- extend enum `Language` with Bash (5cbb7ff)
+- revision 20251028 (2953079)
+- Not sure about Gemma3 2770m model (716629b)
+
+## 2.8.21
+
+### Added
+
+- add implementation of `IImageGenerator` as `GeminiImageGenerator` (2366e37)
+- add interface `IAsyncDisposable` (c89785f)
+
+### Changed
+
+- provide another example using newer Gemini models (fe2b7b8)
+- refactor to provide lazily-initialized metadata (4714360)
+- more batch endpoints (e22d720)
+
+## 2.8.20
+
+### Added
+
+- add types for image recontextualization. (b0830a2)
+- add property `RagStore` (0c32768)
+- add method `UploadToRagStore` (8a25b38)
+- add handling of Application Default Credentials (ADC) (a9d4128)
+- add property `Labels` (178887e)
+- add automatic MIME type from file (b537d84)
+- add enum `ApiSpec` (e05c48f)
+
+### Changed
+
+- remove model `gemini-2.5-flash-preview-native-audio-dialog`
+- remove model `gemini-2.5-flash-exp-native-audio-thinking-dialog` (5c66e8c)
+- upgrade NuGet packages (ea69d80)
+- revision 20251026 (ad41770)
+
+## 2.8.19
+
+### Added
+
+- add properties of Google AI (87ebf3b)
+- add enum `TurnCoverage` (adc4e4a)
+- add enum `StartOfSpeechSensitivity` add enum `EndOfSpeechSensitivity` (0e2006d)
+- add enum `ActivityHandling` (e930db6)
+- add property `EnableAffectiveDialog` (b7105fb)
+- add XMLdoc (e435684)
+
+### Changed
+
+- extend HTTP status codes (40e8866)
+- revision 20251017 (4439861)
+- split types into own files (30276ce)
+
+## 2.8.18
+
+### Added
+
+- add model `veo-3.1-generate-preview` add model `veo-3.1-fast-generate-preview` (afbb60d)
+- add handling fpr `RagStores` (1a9049b)
+- add tool `FileSearch` (40823c0)
+- add enum `StateDocument` (6998875)
+- add enum `BlockingConfidence` (3fee060)
+- add properties to `Document` (7606d8f)
+- add type `CustomLongRunningOperation` (38f0e43)
+- add type `WhiteSpaceConfig` (09f20d8)
+
+### Changed
+
+- extend Enterprise Web Search (3fee060) 
+- extend Google Search (3fee060)
+- reduce MaxUploadFileSize (ec28077)
+- upgrade NuGet packages
+
+## 2.8.17
+
+### Added
+
+- add property `ResponseJsonSchemaOrdered` (6f23dce)
+- add FinishReason `ImageRecitation` (6f69cdf)
+- add harm categories for images (8c53e88)
+- add HarmCategory `Jailbreak` (7f64668)
+- add BlockReason `Jailbreak` (d8b388b)
+
+### Changed
+
+- disable NuGet waiting period (0f770d7)
+- rename enum `BlockReason` (3025d62)
 
 ## 2.8.16
 

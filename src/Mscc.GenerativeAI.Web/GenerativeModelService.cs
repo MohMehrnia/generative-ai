@@ -1,5 +1,5 @@
-﻿using System.Net.Http;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
+using System.Net.Http;
 
 namespace Mscc.GenerativeAI.Web
 {
@@ -12,6 +12,8 @@ namespace Mscc.GenerativeAI.Web
         /// Gets the default generative model instance.
         /// </summary>
         GenerativeModel Model { get; }
+        FileSearchStoresModel FileSearchStores { get; }
+        OperationsModel Operations { get; }
         
         /// <summary>
         /// Creates a new instance of the default generative model.
@@ -34,6 +36,13 @@ namespace Mscc.GenerativeAI.Web
     {
         private readonly IGenerativeAI _generativeAi;
         private readonly GenerativeModel _model;
+        
+        /// <summary>
+        /// Default instance of the model.
+        /// </summary>
+        public GenerativeModel Model => _model;
+        public FileSearchStoresModel FileSearchStores => _generativeAi.FileSearchStoresModel();
+        public OperationsModel Operations => _generativeAi.OperationsModel();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GenerativeModelService"/> class.
@@ -42,11 +51,12 @@ namespace Mscc.GenerativeAI.Web
         /// <param name="httpClientFactory">The factory for creating HTTP clients.</param>
         public GenerativeModelService(IOptions<GenerativeAIOptions> options, IHttpClientFactory httpClientFactory)
         {
-            var model = options?.Value?.Model ?? GenerativeAI.Model.Gemini25Pro;
+            var model = options?.Value?.Model ?? GenerativeAI.Types.Model.Gemini25Pro;
             if (!string.IsNullOrEmpty(options?.Value.ProjectId))
             {
                 _generativeAi = new VertexAI(projectId: options?.Value.ProjectId,
                     region: options?.Value.Region ?? options?.Value.Location,
+                    accessToken: options?.Value.AccessToken,
                     httpClientFactory: httpClientFactory);
             }
             else
@@ -68,6 +78,7 @@ namespace Mscc.GenerativeAI.Web
             {
                 _generativeAi = new VertexAI(projectId: options?.Value.ProjectId,
                     region: options?.Value.Region ?? options?.Value.Location,
+                    accessToken: options?.Value.AccessToken,
                     httpClientFactory: httpClientFactory);
             }
             else
@@ -76,11 +87,6 @@ namespace Mscc.GenerativeAI.Web
             }
             _model = _generativeAi.GenerativeModel(model: model);
         }
-        
-        /// <summary>
-        /// Default instance of the model.
-        /// </summary>
-        public GenerativeModel Model => _model;
         
         /// <summary>
         /// Creates a new instance of the current model.

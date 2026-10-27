@@ -42,7 +42,7 @@ Alternatively, add the following line to your `.csproj` file.
 
 ```text
   <ItemGroup>
-    <PackageReference Include="Mscc.GenerativeAI" Version="2.8.16" />
+    <PackageReference Include="Mscc.GenerativeAI" Version="3.1.0" />
   </ItemGroup>
 ```
 
@@ -135,9 +135,8 @@ Vertex AI with OAuth. Use `gcloud auth application-default print-access-token` t
 ```csharp
 using Mscc.GenerativeAI;
 // Vertex AI with OAuth. Use `gcloud auth application-default print-access-token` to get the access token.
-var vertex = new VertexAI(projectId: projectId, region: region);
+var vertex = new VertexAI(projectId: projectId, region: region, accessToken: accessToken);
 var model = vertex.GenerativeModel(model: Model.Gemini25Flash);
-model.AccessToken = accessToken;
 ```
 
 Vertex AI in express mode using an API key.
@@ -180,9 +179,8 @@ var region = "us-central1";     // see documentation for available regions.
 var accessToken = "your_access_token";      // use `gcloud auth application-default print-access-token` to get it.
 var prompt = "Write a story about a magic backpack.";
 
-var vertex = new VertexAI(projectId: projectId, region: region);
+var vertex = new VertexAI(projectId: projectId, region: region, accessToken: accessToken);
 var model = vertex.GenerativeModel(model: Model.Gemini25Flash);
-model.AccessToken = accessToken;
 
 var response = await model.GenerateContent(prompt);
 Console.WriteLine(response.Text);
@@ -410,7 +408,7 @@ _ = await model.UploadMedia(filePath, displayName);
 // Create the prompt with references to File API resources.
 var request = new GenerateContentRequest(prompt);
 var files = await model.ListFiles();
-foreach (var file in files.Where(x => x.MimeType.StartsWith("image/")))
+foreach (var file in files.Where(x => x.MimeType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)))
 {
     Console.WriteLine($"File: {file.Name}");
     request.AddMedia(file);
@@ -627,6 +625,10 @@ If you use [Mscc.GenerativeAI](https://github.com/mscraftsman/generative-ai) in 
   note = {https://github.com/mscraftsman/generative-ai}
 }
 ```
+
+## Sponsorship 💲
+
+If you found these libraries helpful and would like to promote continued development, please consider [sponsoring the maintainers](https://github.com/sponsors/jochenkirstaetter).
 
 --- 
 

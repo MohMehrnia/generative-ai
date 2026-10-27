@@ -11,6 +11,225 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 ### Fixed
 
+## 3.1.0
+
+### Changed
+
+- bump version
+
+## 3.0.2
+
+### Added
+
+- add interface `ILogger` to `GeminiEmbeddingGenerator` (edde334)
+
+### Changed
+
+- bump version
+
+### Fixed
+
+- fix mapping of embeddings #164 (2c5b343)
+
+## 3.0.1
+
+### Added
+
+- add handling of `CreatedAt` (920782c)
+- map `PromptFeedback` (319b715)
+- map `CitationMetadata` (f16b007)
+- add property `DisplayName` (7f6d835)
+- add `RetryStatusCodes` to AdditionalProperties (0f95334)
+- provide initial dictionary of function names (00184a6)
+
+### Changed
+
+- improve mapping of `UsageMetadata` (1e67c92)
+- chore: add XML comment (851c52f)
+- chore: formatting (e89cf32)
+- upgrade NuGet packages (ac6c10b)
+- upgrade NuGet packages (c15d2cf)
+
+### Fixed
+
+- refactor `ToChatMessage` improving handling of `ThoughtSignature` #163 (ddfaa8d)
+- Merge pull request #165 from mscraftsman/fix-issue-164-12176495308426868827 (c8d748e)
+- Fix: Return multiple embeddings for multiple values (3600715)
+
+## 3.0.0
+
+see main Changelog
+
+## 2.9.8
+
+### Added
+
+- add constructor parameter `accessToken` #157 (81ad7f9)
+
+### Changed
+
+- bump version
+
+## 2.9.7
+
+### Added
+
+- add handling of `ToolConfig` (34c565b)
+- add generic handling of Gemini tools (9cd60a8)
+- add tests for various tools (840c413)
+
+### Changed
+
+- amend tests for Vertex AI (82d6a7a)
+- enable Vertex AI configuration (5a911c5)
+
+## 2.9.6
+
+### Added
+
+- add various hosted tools (4892ae0)
+- add MEAI samples of using Web Search and Code Interpreter (4d0e489)
+
+### Fixed
+
+- fix optional toolConfig.functionCallConfig handling (25be2b3)
+
+## 2.9.5
+
+### Added
+
+- add mapping of `ThinkingLevel` (e7adca0)
+- add handling of `Dimensions` (2505516)
+- add `ILogger` parameter (88b00f2)
+- add tests for GetResponseAsync (3425cb0)
+- add .NET version specifics (eab893e)
+- Merge pull request #153 from PederHP/FixComputerUseEnvironment (d054d02)
+
+### Changed
+
+- extend sample MEAI project (a514c9f)
+
+### Fixed
+
+- Fix bugs (734828f)
+- Fix JsonConverter type for ComputerUseEnvironment enum (247ed9a)
+
+## 2.9.4
+
+### Added
+
+- Add support for thought_signature in function calls #145 (e0197cd)
+- Merge pull request #143 from xoofx/fix-thought (d03a3e3)
+- Apply PR 146 to current code base (d2886fd)
+- Merge pull request #146 from PederHP/fix_double_encoding (248a25d)
+- Merge pull request #147 from PederHP/thought_issue_rebased (b488013)
+
+### Changed
+
+- Put check of thought before regular response (76be9c3)
+- Refactor DataContent instantiation for readability (22b2d80)
+- Change data encoding to Base64 for InlineData (532ee13)
+- Complete review of Thought signatures #149 (e0197cd)
+- Bump Microsoft.Extensions.AI from 10.0.0 to 10.0.1 (4441a00)
+- Bump Microsoft.Extensions.AI.Abstractions from 10.0.0 to 10.0.1 (b622e5f)
+
+### Fixed
+
+- Fix thinking responses when they don't include a ThoughtSignature. (c8cc181)
+- Fix thought_signature preservation for image parts in MEAI mapping (59f1c9f)
+- Enhance ThoughtSignature handling in AbstractionMapper for improved serialization and preservation (99a8bc4)
+
+### Changed
+
+- bump version
+
+## 2.9.3
+
+### Changed
+
+- bump version
+
+## 2.9.2
+
+### Changed
+
+- update data types from discovery doc (2c547cb)
+- bump version
+
+## 2.9.1
+
+### Added
+
+- add .NET 10.0 targeting
+
+### Changed
+
+- bump version
+
+## 2.9.0
+
+### Changed
+
+- bump version
+
+## 2.8.25
+
+### Added
+
+- add test from `dotnet-genai` (MEAI) (f4520d8)
+- add extension methods `AsI...` (921e508)
+
+## 2.8.24
+
+### Changed
+
+- bump version
+
+## 2.8.23
+
+### Changed
+
+- bump version
+
+## 2.8.22
+
+### Changed
+
+- bump version
+
+## 2.8.21
+
+### Added
+
+- add implementation of `IImageGenerator` as `GeminiImageGenerator` (2366e37)
+
+### Changed
+
+- provide another example using newer Gemini models (fe2b7b8)
+- refactor to provide lazily-initialized metadata (4714360)
+
+## 2.8.20
+
+### Changed
+
+- bump version
+
+## 2.8.19
+
+### Changed
+
+## 2.8.18
+
+### Changed
+
+- bump version
+
+## 2.8.17
+
+### Changed
+
+- bump version
+
 ## 2.8.16
 
 ### Changed
